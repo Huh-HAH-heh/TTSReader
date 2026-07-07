@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\User\\Documents\\ПОПЫТКИ\\BookReader\\BookReader\\BookReader.csproj": {}
+    "C:\\Users\\User\\Documents\\trays\\BookReader\\BookReader\\BookReader.csproj": {}
   },
   "projects": {
-    "C:\\Users\\User\\Documents\\ПОПЫТКИ\\BookReader\\BookReader\\BookReader.csproj": {
+    "C:\\Users\\User\\Documents\\trays\\BookReader\\BookReader\\BookReader.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\User\\Documents\\ПОПЫТКИ\\BookReader\\BookReader\\BookReader.csproj",
+        "projectUniqueName": "C:\\Users\\User\\Documents\\trays\\BookReader\\BookReader\\BookReader.csproj",
         "projectName": "BookReader",
-        "projectPath": "C:\\Users\\User\\Documents\\ПОПЫТКИ\\BookReader\\BookReader\\BookReader.csproj",
+        "projectPath": "C:\\Users\\User\\Documents\\trays\\BookReader\\BookReader\\BookReader.csproj",
         "packagesPath": "C:\\Users\\User\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\User\\Documents\\ПОПЫТКИ\\BookReader\\BookReader\\obj\\",
+        "outputPath": "C:\\Users\\User\\Documents\\trays\\BookReader\\BookReader\\obj\\",
         "projectStyle": "PackageReference",
         "crossTargeting": true,
         "fallbackFolders": [
@@ -72,6 +72,10 @@
           "framework": "net9.0-android35.0",
           "targetAlias": "net9.0-android",
           "dependencies": {
+            "CommunityToolkit.Maui": {
+              "target": "Package",
+              "version": "[10.0.0, )"
+            },
             "Microsoft.Extensions.Logging.Debug": {
               "target": "Package",
               "version": "[9.0.9, )"
@@ -85,6 +89,10 @@
               "target": "Package",
               "version": "[9.0.17, )",
               "autoReferenced": true
+            },
+            "sqlite-net-pcl": {
+              "target": "Package",
+              "version": "[1.9.172, )"
             }
           },
           "imports": [
@@ -138,6 +146,10 @@
           "framework": "net9.0-ios26.5",
           "targetAlias": "net9.0-ios",
           "dependencies": {
+            "CommunityToolkit.Maui": {
+              "target": "Package",
+              "version": "[10.0.0, )"
+            },
             "Microsoft.Extensions.Logging.Debug": {
               "target": "Package",
               "version": "[9.0.9, )"
@@ -151,6 +163,10 @@
               "target": "Package",
               "version": "[9.0.17, )",
               "autoReferenced": true
+            },
+            "sqlite-net-pcl": {
+              "target": "Package",
+              "version": "[1.9.172, )"
             }
           },
           "imports": [
@@ -200,6 +216,10 @@
           "framework": "net9.0-maccatalyst26.5",
           "targetAlias": "net9.0-maccatalyst",
           "dependencies": {
+            "CommunityToolkit.Maui": {
+              "target": "Package",
+              "version": "[10.0.0, )"
+            },
             "Microsoft.Extensions.Logging.Debug": {
               "target": "Package",
               "version": "[9.0.9, )"
@@ -213,6 +233,10 @@
               "target": "Package",
               "version": "[9.0.17, )",
               "autoReferenced": true
+            },
+            "sqlite-net-pcl": {
+              "target": "Package",
+              "version": "[1.9.172, )"
             }
           },
           "imports": [
@@ -263,6 +287,10 @@
           "framework": "net9.0-windows10.0.19041",
           "targetAlias": "net9.0-windows10.0.19041.0",
           "dependencies": {
+            "CommunityToolkit.Maui": {
+              "target": "Package",
+              "version": "[10.0.0, )"
+            },
             "Microsoft.Extensions.Logging.Debug": {
               "target": "Package",
               "version": "[9.0.9, )"
@@ -270,6 +298,10 @@
             "Microsoft.Maui.Controls": {
               "target": "Package",
               "version": "[9.0.120, )"
+            },
+            "sqlite-net-pcl": {
+              "target": "Package",
+              "version": "[1.9.172, )"
             }
           },
           "imports": [

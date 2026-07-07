@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<TargetFrameworks>net9.0-android;net9.0-ios;net9.0-maccatalyst</TargetFrameworks>
@@ -60,18 +60,29 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<PackageReference Include="CommunityToolkit.Maui" Version="10.0.0" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.9" />
+		<PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="Новая папка - Копировать %282%29\" />
-	  <Folder Include="Новая папка - Копировать %283%29\" />
-	  <Folder Include="Новая папка - Копировать %284%29\" />
-	  <Folder Include="Новая папка - Копировать %285%29\" />
-	  <Folder Include="Новая папка - Копировать %286%29\" />
-	  <Folder Include="Новая папка - Копировать\" />
-	  <Folder Include="Новая папка\" />
+	  <Folder Include="Core\Enums\" />
+	  <Folder Include="Core\Extensions\" />
+	  <Folder Include="Core\Constants\" />
+	  <Folder Include="Data\Database\" />
+	  <Folder Include="Data\Entitirs\" />
+	  <Folder Include="Data\Repositories\" />
+	  <Folder Include="TTS\" />
+	  <Folder Include="Storage\" />
+	  <Folder Include="Tests\" />
+	  <Folder Include="Parser\" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <MauiXaml Update="Views\BookCard.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </MauiXaml>
 	</ItemGroup>
 
 </Project>

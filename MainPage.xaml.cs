@@ -1,24 +1,26 @@
-﻿namespace BookReader
+﻿using BookReader.ViewModels;
+
+namespace BookReader;
+
+public partial class MainPage : ContentPage
 {
-    public partial class MainPage : ContentPage
+    private readonly MainPageViewModel _viewModel;
+
+
+    public MainPage(MainPageViewModel viewModel)
     {
-        int count = 0;
+        InitializeComponent();
 
-        public MainPage()
-        {
-            InitializeComponent();
-        }
+        _viewModel = viewModel;
 
-        private void OnCounterClicked(object? sender, EventArgs e)
-        {
-            count++;
+        BindingContext = _viewModel;
+    }
 
-            if (count == 1)
-                CounterBtn.Text = $"Clicked {count} time";
-            else
-                CounterBtn.Text = $"Clicked {count} times";
 
-            SemanticScreenReader.Announce(CounterBtn.Text);
-        }
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+
+        await _viewModel.LoadBooksAsync();
     }
 }

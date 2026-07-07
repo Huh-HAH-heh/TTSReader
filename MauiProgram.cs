@@ -1,25 +1,77 @@
-﻿using Microsoft.Extensions.Logging;
+﻿using Bookreader;
+using BookReader.Logging;
+using BookReader.Repositories;
+using BookReader.Services;
+using BookReader.ViewModels;
+using CommunityToolkit.Maui;
+using Microsoft.Extensions.Logging;
 
 namespace BookReader
 {
     public static class MauiProgram
     {
+        public static IServiceProvider Services { get; private set; } = null!;
+
+
         public static MauiApp CreateMauiApp()
         {
             var builder = MauiApp.CreateBuilder();
+
             builder
                 .UseMauiApp<App>()
+                .UseMauiCommunityToolkit()
                 .ConfigureFonts(fonts =>
                 {
-                    fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                    fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+                    fonts.AddFont(
+                        "OpenSans-Regular.ttf",
+                        "OpenSansRegular");
+
+                    fonts.AddFont(
+                        "OpenSans-Semibold.ttf",
+                        "OpenSansSemibold");
                 });
 
-#if DEBUG
-    		builder.Logging.AddDebug();
+
+            builder.Services.AddSingleton<StorageService>();
+            builder.Services.AddSingleton<SettingsService>();
+            builder.Services.AddSingleton<DatabaseService>();
+            builder.Services.AddSingleton<BookRepository>();
+            builder.Services.AddSingleton<Logger>();
+            builder.Services.AddSingleton<SeedService>();
+
+
+            builder.Services.AddSingleton<BookFinderService>();
+            builder.Services.AddSingleton<BookStorageService>();
+            builder.Services.AddSingleton<Fb2Parser>();
+            builder.Services.AddSingleton<Fb2CoverExtractor>();
+            builder.Services.AddSingleton<ImportService>();
+            builder.Services.AddSingleton<LibraryImportService>();
+
+
+            builder.Services.AddSingleton<FolderPickerService>();
+
+#if ANDROID
+            builder.Services.AddSingleton<AndroidFolderPickerService>();
 #endif
 
-            return builder.Build();
+
+            builder.Services.AddSingleton<MainPageViewModel>();
+            builder.Services.AddSingleton<MainPage>();
+            builder.Services.AddSingleton<AppShell>();
+
+
+#if DEBUG
+            builder.Logging.AddDebug();
+#endif
+
+
+            var app = builder.Build();
+
+
+            Services = app.Services;
+
+
+            return app;
         }
     }
 }
