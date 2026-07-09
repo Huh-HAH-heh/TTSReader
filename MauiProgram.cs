@@ -3,6 +3,7 @@ using BookReader.Logging;
 using BookReader.Repositories;
 using BookReader.Services;
 using BookReader.ViewModels;
+using BookReader.Views;
 using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
 
@@ -46,6 +47,8 @@ namespace BookReader
             builder.Services.AddSingleton<Fb2CoverExtractor>();
             builder.Services.AddSingleton<ImportService>();
             builder.Services.AddSingleton<LibraryImportService>();
+            builder.Services.AddSingleton<Fb2BookTextParser>();
+
 
 
             builder.Services.AddSingleton<FolderPickerService>();
@@ -55,8 +58,10 @@ namespace BookReader
 #endif
 
 
-            builder.Services.AddSingleton<MainPageViewModel>();
+            builder.Services.AddTransient<TextViewModel>();
+            builder.Services.AddSingleton<MainPageViewModelTextContentPaje>();
             builder.Services.AddSingleton<MainPage>();
+            builder.Services.AddTransient<ReaderPage>();
             builder.Services.AddSingleton<AppShell>();
 
 

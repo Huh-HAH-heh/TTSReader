@@ -4,10 +4,9 @@ namespace BookReader;
 
 public partial class MainPage : ContentPage
 {
-    private readonly MainPageViewModel _viewModel;
+    private readonly MainPageViewModelTextContentPaje _viewModel;
 
-
-    public MainPage(MainPageViewModel viewModel)
+    public MainPage(MainPageViewModelTextContentPaje viewModel)
     {
         InitializeComponent();
 
