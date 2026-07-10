@@ -21,4 +21,5 @@ namespace BookReader.Models
 
         public ICommand ScanCommand { get; }
     }
+
 }

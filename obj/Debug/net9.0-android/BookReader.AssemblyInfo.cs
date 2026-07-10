@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("BookReader")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+4a5afefab02e07c40657bfe188e55a3b96db2f06")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0+a5647cc24c0f06525fb6dc0cb7c0aa64e880e3d2")]
 [assembly: System.Reflection.AssemblyProductAttribute("BookReader")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BookReader")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

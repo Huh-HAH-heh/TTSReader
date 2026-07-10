@@ -37,4 +37,25 @@ namespace BookReader.Models
         Poem,           // <poem>
         Stanza          // <stanza>
     }
+    public class ReaderBlock
+    {
+        public int Index { get; init; }
+
+        public int ChapterIndex { get; init; }
+
+        public string ChapterTitle { get; init; } = "";
+
+        public string Text { get; init; } = "";
+
+        public bool IsCurrent { get; set; }
+    }
+    public class ChapterInfo
+    {
+        public int Index { get; init; }
+
+        public string Title { get; init; } = "";
+
+        // Индекс первого абзаца этой главы
+        public int FirstBlockIndex { get; init; }
+    }
 }

@@ -1,78 +1,166 @@
 ﻿using BookReader.Models;
-using BookReader.Repositories;
 using BookReader.Services;
-
-using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-//using static System.Net.Mime.MediaTypeNames;
-using System.Text;
-using System.Windows.Input;
 
 namespace BookReader.ViewModels;
 
 [QueryProperty(nameof(Book), "Book")]
-public partial class TextViewModel 
+public partial class TextViewModel : INotifyPropertyChanged
 {
-
     private readonly Fb2BookTextParser _textParser;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+
     public BookDocument? Document { get; private set; }
+
+
     private Book _book = null!;
-    public TextViewModel(
-        Fb2BookTextParser textParser
-        )
+
+
+    private int _currentChapter;
+
+
+    public TextViewModel(Fb2BookTextParser textParser)
     {
         _textParser = textParser;
-        //_book = Book;
     }
-    public event PropertyChangedEventHandler? PropertyChanged;
-    private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
-    private string _text = string.Empty;
-    public string Text
-    {
-        get => _text;
-        set
-        {
-            _text = value;
-            OnPropertyChanged();
-        }
-    }
+
+
     public Book Book
     {
         get => _book;
 
         set
         {
+            if (value == null)
+                return;
+
             _book = value;
 
-            Document = _textParser.Parse(_book.FilePath);
+            OnPropertyChanged();
 
-            StringBuilder sb = new();
-
-            foreach (var chapter in Document.Chapters)
-            {
-                if (!string.IsNullOrWhiteSpace(chapter.Title))
-                {
-                    sb.AppendLine(chapter.Title);
-                    sb.AppendLine();
-                }
-
-                foreach (var paragraph in chapter.Paragraphs)
-                {
-                    foreach (var sentence in paragraph.Sentences)
-                    {
-                        sb.Append(sentence.Text);
-                    }
-
-                    sb.AppendLine();
-                    sb.AppendLine();
-                }
-            }
-
-            Text = sb.ToString();
+            LoadBook();
         }
+    }
+
+
+
+    public int CurrentChapter
+    {
+        get => _currentChapter;
+
+        set
+        {
+            if (Document == null)
+                return;
+
+            if (value < 0 || value >= Document.Chapters.Count)
+                return;
+
+
+            _currentChapter = value;
+
+
+            OnPropertyChanged(nameof(CurrentText));
+            OnPropertyChanged(nameof(CurrentChapterTitle));
+            OnPropertyChanged(nameof(ChapterNumber));
+        }
+    }
+
+
+
+    public string CurrentChapterTitle
+    {
+        get
+        {
+            if (Document == null)
+                return "";
+
+            var title = Document.Chapters[CurrentChapter].Title;
+
+            return string.IsNullOrWhiteSpace(title)
+                ? $"Глава {CurrentChapter + 1}"
+                : title;
+        }
+    }
+
+
+
+    public int ChapterNumber =>
+        CurrentChapter + 1;
+
+
+
+    public string CurrentText
+    {
+        get
+        {
+            if (Document == null)
+                return "";
+
+
+            var chapter = Document.Chapters[CurrentChapter];
+
+
+            return string.Join(
+                "\n\n",
+                chapter.Paragraphs.Select(p =>
+                    string.Concat(
+                        p.Sentences.Select(s => s.Text)
+                    ))
+            );
+        }
+    }
+
+
+
+
+    private void LoadBook()
+    {
+        Document = _textParser.Parse(_book.FilePath);
+
+
+        CurrentChapter = 0;
+
+
+        OnPropertyChanged(nameof(CurrentText));
+        OnPropertyChanged(nameof(CurrentChapterTitle));
+
+
+        System.Diagnostics.Debug.WriteLine(
+            $"Глав загружено: {Document.Chapters.Count}");
+    }
+
+
+
+
+    public void NextChapter()
+    {
+        if (Document == null)
+            return;
+
+
+        if (CurrentChapter < Document.Chapters.Count - 1)
+            CurrentChapter++;
+    }
+
+
+
+    public void PreviousChapter()
+    {
+        if (CurrentChapter > 0)
+            CurrentChapter--;
+    }
+
+
+
+    private void OnPropertyChanged(
+        [CallerMemberName] string? name = null)
+    {
+        PropertyChanged?.Invoke(
+            this,
+            new PropertyChangedEventArgs(name));
     }
 }

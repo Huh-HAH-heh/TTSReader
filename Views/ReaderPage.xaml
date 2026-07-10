@@ -1,26 +1,50 @@
 <?xml version="1.0" encoding="utf-8" ?>
+
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="BookReader.Views.ReaderPage"
     Title="Чтение книги">
 
-    <VerticalStackLayout
-        Padding="20"
-        VerticalOptions="Center"
-        HorizontalOptions="Center">
 
-        <Label
-            Text="{Binding Book.Title}"
-            FontSize="24"
-            FontAttributes="Bold"
-            HorizontalOptions="Center"/>
+    <Grid>
 
-        <Label
-                  Text="{Binding Text}"
-                    FontSize="18"/>
+        <ScrollView
+        Padding="15">
+
+            <Label
+            Text="{Binding CurrentText}"
+            FontSize="18"
+            LineBreakMode="WordWrap"/>
+
+        </ScrollView>
 
 
-    </VerticalStackLayout>
+        <!-- маленькие кнопки навигации -->
+        <HorizontalStackLayout
+        HorizontalOptions="End"
+        VerticalOptions="End"
+        Margin="0,0,10,10"
+        Spacing="5">
+
+            <Button
+            Text="←"
+            WidthRequest="35"
+            HeightRequest="35"
+            Padding="0"
+            FontSize="16"
+            Clicked="PrevClicked"/>
+
+            <Button
+            Text="→"
+            WidthRequest="35"
+            HeightRequest="35"
+            Padding="0"
+            FontSize="16"
+            Clicked="NextClicked"/>
+
+        </HorizontalStackLayout>
+
+    </Grid>
 
 </ContentPage>
