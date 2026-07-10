@@ -190,7 +190,7 @@
               "version": "[26.5.9002, 26.5.9002]"
             },
             {
-              "name": "Microsoft.iOS.Runtime.iossimulator-x64.net9.0_26.5",
+              "name": "Microsoft.iOS.Runtime.ios-arm64.net9.0_26.5",
               "version": "[26.5.9002, 26.5.9002]"
             },
             {
@@ -261,6 +261,10 @@
               "version": "[26.5.9002, 26.5.9002]"
             },
             {
+              "name": "Microsoft.MacCatalyst.Runtime.maccatalyst-arm64.net9.0_26.5",
+              "version": "[26.5.9002, 26.5.9002]"
+            },
+            {
               "name": "Microsoft.MacCatalyst.Runtime.maccatalyst-x64.net9.0_26.5",
               "version": "[26.5.9002, 26.5.9002]"
             },
@@ -321,6 +325,14 @@
               "version": "[9.0.17, 9.0.17]"
             },
             {
+              "name": "Microsoft.AspNetCore.App.Runtime.win-x64",
+              "version": "[9.0.17, 9.0.17]"
+            },
+            {
+              "name": "Microsoft.NETCore.App.Crossgen2.win-x64",
+              "version": "[9.0.17, 9.0.17]"
+            },
+            {
               "name": "Microsoft.NETCore.App.Host.win-x64",
               "version": "[9.0.17, 9.0.17]"
             },
@@ -329,11 +341,19 @@
               "version": "[9.0.17, 9.0.17]"
             },
             {
+              "name": "Microsoft.NETCore.App.Runtime.win-x64",
+              "version": "[9.0.17, 9.0.17]"
+            },
+            {
               "name": "Microsoft.Windows.SDK.NET.Ref",
               "version": "[10.0.19041.57, 10.0.19041.57]"
             },
             {
               "name": "Microsoft.WindowsDesktop.App.Ref",
+              "version": "[9.0.17, 9.0.17]"
+            },
+            {
+              "name": "Microsoft.WindowsDesktop.App.Runtime.win-x64",
               "version": "[9.0.17, 9.0.17]"
             }
           ],
@@ -355,7 +375,10 @@
         "android-x64": {
           "#import": []
         },
-        "iossimulator-x64": {
+        "ios-arm64": {
+          "#import": []
+        },
+        "maccatalyst-arm64": {
           "#import": []
         },
         "maccatalyst-x64": {

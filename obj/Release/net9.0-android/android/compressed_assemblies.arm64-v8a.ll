@@ -441,7 +441,7 @@ target triple = "aarch64-unknown-linux-android21"
 		ptr @__compressedAssemblyData_83; uint8_t* data
 	}, ; 83: Xamarin.KotlinX.Serialization.Core.Jvm
 	%struct.CompressedAssemblyDescriptor {
-		i32 162816, ; uint32_t uncompressed_file_size
+		i32 165376, ; uint32_t uncompressed_file_size
 		i1 false, ; bool loaded
 		ptr @__compressedAssemblyData_84; uint8_t* data
 	}, ; 84: BookReader
@@ -766,7 +766,7 @@ target triple = "aarch64-unknown-linux-android21"
 @__compressedAssemblyData_81 = internal dso_local global [86016 x i8] zeroinitializer, align 1
 @__compressedAssemblyData_82 = internal dso_local global [18432 x i8] zeroinitializer, align 1
 @__compressedAssemblyData_83 = internal dso_local global [89600 x i8] zeroinitializer, align 1
-@__compressedAssemblyData_84 = internal dso_local global [162816 x i8] zeroinitializer, align 1
+@__compressedAssemblyData_84 = internal dso_local global [165376 x i8] zeroinitializer, align 1
 @__compressedAssemblyData_85 = internal dso_local global [24576 x i8] zeroinitializer, align 1
 @__compressedAssemblyData_86 = internal dso_local global [23552 x i8] zeroinitializer, align 1
 @__compressedAssemblyData_87 = internal dso_local global [14848 x i8] zeroinitializer, align 1
