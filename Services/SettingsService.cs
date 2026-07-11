@@ -84,4 +84,18 @@ public class SettingsService
             return result;
         }
     }
+    public float SpeechRate
+    {
+        get => Preferences.Get("SpeechRate", 1.0f);
+
+        set
+        {
+            Preferences.Set("SpeechRate", value);
+
+            _logger.Info(
+                "SETTINGS",
+                $"SpeechRate = {value}");
+        }
+    }
+
 }

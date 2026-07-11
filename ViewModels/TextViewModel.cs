@@ -1,15 +1,17 @@
 ﻿using BookReader.Models;
 using BookReader.Services;
+using BookReader.TTS;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-
+using System.Windows.Input;
 namespace BookReader.ViewModels;
 
 [QueryProperty(nameof(Book), "Book")]
 public partial class TextViewModel : INotifyPropertyChanged
 {
     private readonly Fb2BookTextParser _textParser;
-
+    private readonly AndroidTtsService _tts;
     public event PropertyChangedEventHandler? PropertyChanged;
 
 
@@ -22,12 +24,16 @@ public partial class TextViewModel : INotifyPropertyChanged
     private int _currentChapter;
 
 
-    public TextViewModel(Fb2BookTextParser textParser)
+    public TextViewModel(Fb2BookTextParser textParser, AndroidTtsService tts)
     {
         _textParser = textParser;
+        _tts = tts;
+        StartTtsCommand = new Command(StartTts);
+        StopTtsCommand = new Command(_tts.Stop);
     }
-
-
+    public ICommand StopTtsCommand { get; }
+    public ICommand StartTtsCommand { get; }
+    public ObservableCollection<ReaderBlock> Blocks { get; } = new();
     public Book Book
     {
         get => _book;
@@ -162,5 +168,20 @@ public partial class TextViewModel : INotifyPropertyChanged
         PropertyChanged?.Invoke(
             this,
             new PropertyChangedEventArgs(name));
+    }
+    private void StartTts()
+    {
+        if (Document == null)
+            return;
+
+        _tts.Stop();
+
+        var chapter = Document.Chapters[CurrentChapter];
+
+        var paragraphs = chapter.Paragraphs
+            .Select(p => string.Concat(
+                p.Sentences.Select(s => s.Text)));
+
+        _tts.Start(paragraphs);
     }
 }

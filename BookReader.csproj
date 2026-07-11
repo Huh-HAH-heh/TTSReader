@@ -73,7 +73,6 @@
 	  <Folder Include="Data\Database\" />
 	  <Folder Include="Data\Entitirs\" />
 	  <Folder Include="Data\Repositories\" />
-	  <Folder Include="TTS\" />
 	  <Folder Include="Storage\" />
 	  <Folder Include="Tests\" />
 	  <Folder Include="Parser\" />

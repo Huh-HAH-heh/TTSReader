@@ -9,7 +9,7 @@ public partial class ReaderPage : ContentPage, IQueryAttributable
 
     private readonly TextViewModel _viewModel;
 
-
+   
     public ReaderPage(TextViewModel viewModel)
     {
         InitializeComponent();

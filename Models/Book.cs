@@ -20,8 +20,12 @@ public class Book
     public DateTime AddedAt { get; set; }
 
     public DateTime? LastOpenedAt { get; set; }
+    public int LastChapterIndex { get; set; } = 0;
 
-    
+    public int LastParagraphIndex { get; set; } = 0;
+
+    public bool TtsEnabled { get; set; } = false;
+
 }
 public enum BookStatus
 {

@@ -2,6 +2,7 @@
 using BookReader.Logging;
 using BookReader.Repositories;
 using BookReader.Services;
+using BookReader.TTS;
 using BookReader.ViewModels;
 using BookReader.Views;
 using CommunityToolkit.Maui;
@@ -50,6 +51,8 @@ namespace BookReader
             builder.Services.AddSingleton<Fb2BookTextParser>();
 
 
+            builder.Services.AddSingleton<AndroidTtsService>();
+            
 
             builder.Services.AddSingleton<FolderPickerService>();
 

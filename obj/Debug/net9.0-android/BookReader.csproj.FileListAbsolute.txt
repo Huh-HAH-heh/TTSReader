@@ -962,3 +962,6 @@ C:\Users\User\Documents\trays\BookReader\BookReader\obj\Debug\net9.0-android\and
 C:\Users\User\Documents\trays\BookReader\BookReader\obj\Debug\net9.0-android\android\assets\x86_64\Microsoft.VisualStudio.DesignTools.MobileTapContracts.dll
 C:\Users\User\Documents\trays\BookReader\BookReader\obj\Debug\net9.0-android\android\assets\x86_64\Microsoft.VisualStudio.DesignTools.TapContract.dll
 C:\Users\User\Documents\trays\BookReader\BookReader\obj\Debug\net9.0-android\android\assets\x86_64\Microsoft.VisualStudio.DesignTools.XamlTapContract.dll
+C:\Users\User\Documents\trays\BookReader\BookReader\obj\Debug\net9.0-android\BookReader.sourcelink.json
+C:\Users\User\Documents\trays\BookReader\BookReader\obj\Debug\net9.0-android\android\src\crc646e901560b0016c78\AndroidTtsService.java
+C:\Users\User\Documents\trays\BookReader\BookReader\obj\Debug\net9.0-android\android\src\crc646e901560b0016c78\TtsProgressListener.java
