@@ -1,4 +1,0 @@
-C:\Users\User\Documents\trays\BookReader\BookReader\bin\Release\net9.0-android\publish\com.companyname.bookreader-Signed.aab
-C:\Users\User\Documents\trays\BookReader\BookReader\bin\Release\net9.0-android\publish\com.companyname.bookreader.aab
-C:\Users\User\Documents\trays\BookReader\BookReader\bin\Release\net9.0-android\publish\com.companyname.bookreader-Signed.apk
-C:\Users\User\Documents\trays\BookReader\BookReader\bin\Release\net9.0-android\publish\_Microsoft.Android.Resource.Designer.dll

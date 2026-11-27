@@ -1,0 +1,59 @@
+# .NET / MAUI build output
+[Bb]in/
+[Oo]bj/
+artifacts/
+publish/
+TestResults/
+[Ll]ogs/
+*.log
+
+# IDE and local workspace files
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.rsuser
+*.sln.docstates
+*.csproj.user
+*.publishsettings
+*.pubxml.user
+
+# Visual Studio Code local state (keep shared workspace settings)
+.vscode/.ropeproject/
+.vscode/.history/
+.vscode/ipch/
+.vscode/*.log
+
+# NuGet packages and generated archives
+packages/
+*.nupkg
+*.snupkg
+
+# Mobile / desktop build packages
+*.apk
+*.aab
+*.idsig
+*.ipa
+*.msix
+*.msixbundle
+*.appx
+*.appxbundle
+*.dSYM/
+
+# Temporary files and backups
+*.tmp
+*.temp
+*.bak
+*.backup
+*~
+
+# Environment-specific secrets
+.env
+.env.*
+!.env.example
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
