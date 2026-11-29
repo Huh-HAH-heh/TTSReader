@@ -12,8 +12,8 @@
 
     <Grid
         Padding="24,20"
-        RowDefinitions="Auto,Auto,*"
-        RowSpacing="20">
+        RowDefinitions="Auto,Auto,Auto,*"
+        RowSpacing="16">
 
         <VerticalStackLayout
             Grid.Row="0"
@@ -26,7 +26,7 @@
                 TextColor="#20242B" />
 
             <Label
-                Text="Все ваши книги в одном месте"
+                Text="Коллекция книг и продолжение чтения"
                 FontSize="14"
                 TextColor="#737984" />
 
@@ -59,8 +59,39 @@
 
         </Grid>
 
-        <CollectionView
+        <Border
             Grid.Row="2"
+            Padding="14,10"
+            BackgroundColor="White"
+            Stroke="#E2E5EA"
+            StrokeThickness="1">
+
+            <VerticalStackLayout Spacing="4">
+
+                <Label
+                    Text="{Binding BooksCountText}"
+                    FontSize="14"
+                    FontAttributes="Bold"
+                    TextColor="#26364A" />
+
+                <Label
+                    Text="{Binding SelectedFolderText}"
+                    FontSize="12"
+                    TextColor="#737984"
+                    LineBreakMode="MiddleTruncation"
+                    MaxLines="2" />
+
+                <Label
+                    Text="{Binding StatusMessage}"
+                    FontSize="13"
+                    TextColor="#40566E" />
+
+            </VerticalStackLayout>
+
+        </Border>
+
+        <CollectionView
+            Grid.Row="3"
             ItemsSource="{Binding Books}"
             SelectionMode="None"
             ItemsLayout="VerticalList"
@@ -81,7 +112,7 @@
                         HorizontalTextAlignment="Center" />
 
                     <Label
-                        Text="Добавьте папку с FB2-книгами или запустите импорт."
+                        Text="Нажмите «Добавить папку» и выберите каталог с FB2-книгами."
                         FontSize="14"
                         TextColor="#737984"
                         HorizontalTextAlignment="Center" />
