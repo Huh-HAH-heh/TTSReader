@@ -42,9 +42,12 @@ public sealed class TextViewModel : INotifyPropertyChanged
 
             _book = value;
             OnPropertyChanged();
+            OnPropertyChanged(nameof(BookTitle));
             LoadBook();
         }
     }
+
+    public string BookTitle => _book?.Title ?? string.Empty;
 
     public string CurrentChapterTitle
     {
@@ -210,7 +213,6 @@ public sealed class TextViewModel : INotifyPropertyChanged
             return;
 
         var wasPlaying = _tts.IsSpeaking;
-        _tts.Stop();
 
         if (!TryMovePosition(direction))
         {
@@ -218,6 +220,7 @@ public sealed class TextViewModel : INotifyPropertyChanged
             return;
         }
 
+        _tts.Stop();
         QueueProgressSave();
         NotifyReaderChanged();
 
@@ -265,17 +268,25 @@ public sealed class TextViewModel : INotifyPropertyChanged
         if (Document == null || direction == 0)
             return false;
 
-        var chapter = _currentChapter + direction;
+        var chapterIndex = _currentChapter + direction;
 
-        while (chapter >= 0 && chapter < Document.Chapters.Count)
+        while (chapterIndex >= 0 && chapterIndex < Document.Chapters.Count)
         {
-            _currentChapter = chapter;
-            BuildCurrentParagraphs();
+            var paragraphs = Document.Chapters[chapterIndex].Paragraphs
+                .Select(paragraph => string.Concat(
+                    paragraph.Sentences.Select(sentence => sentence.Text)).Trim())
+                .Where(text => !string.IsNullOrWhiteSpace(text))
+                .ToList();
 
-            if (_currentParagraphs.Count > 0)
+            if (paragraphs.Count > 0)
+            {
+                _currentChapter = chapterIndex;
+                _currentParagraphs.Clear();
+                _currentParagraphs.AddRange(paragraphs);
                 return true;
+            }
 
-            chapter += direction;
+            chapterIndex += direction;
         }
 
         return false;
