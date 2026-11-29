@@ -161,6 +161,10 @@ namespace BookReader.TTS
             _settings = settings;
 
             _synthesizer = new SpeechSynthesizer();
+            _synthesizer.Options.SpeakingRate = Math.Clamp(
+                (double)_settings.SpeechRate,
+                0.5,
+                6.0);
 
             var russianVoice = SpeechSynthesizer.AllVoices.FirstOrDefault(
                 voice => voice.Language.StartsWith(
@@ -253,6 +257,12 @@ namespace BookReader.TTS
             _currentStream?.Dispose();
             _currentStream = null;
             _playingIndex = -1;
+        }
+#else
+        public AndroidTtsService(Logger logger, SettingsService settings)
+        {
+            _logger = logger;
+            _settings = settings;
         }
 #endif
 
