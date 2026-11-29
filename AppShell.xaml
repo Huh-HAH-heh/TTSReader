@@ -7,7 +7,7 @@
     Title="BookReader">
 
     <ShellContent
-        Title="Home"
+        Title="Библиотека"
         ContentTemplate="{DataTemplate local:MainPage}"
         Route="MainPage" />
 
