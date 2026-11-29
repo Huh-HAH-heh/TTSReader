@@ -83,6 +83,11 @@ public sealed class TextViewModel : INotifyPropertyChanged, IDisposable
             ? "Нет абзацев"
             : $"Абзац {_currentParagraphIndex + 1} из {_currentParagraphs.Count}";
 
+    public double PlaybackProgress =>
+        _currentParagraphs.Count <= 1
+            ? 0
+            : (double)_currentParagraphIndex / (_currentParagraphs.Count - 1);
+
     public string PlayPauseText => _tts.IsSpeaking ? "Ⅱ" : "▶";
 
     public string PlaybackStatusText =>
@@ -369,6 +374,7 @@ public sealed class TextViewModel : INotifyPropertyChanged, IDisposable
         OnPropertyChanged(nameof(ChapterCounter));
         OnPropertyChanged(nameof(CurrentParagraphText));
         OnPropertyChanged(nameof(ProgressText));
+        OnPropertyChanged(nameof(PlaybackProgress));
         OnPropertyChanged(nameof(Book));
     }
 
