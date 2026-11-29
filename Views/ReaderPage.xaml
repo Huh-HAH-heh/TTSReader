@@ -101,6 +101,41 @@
                     HeightRequest="4" />
 
                 <Grid
+                    ColumnDefinitions="Auto,*,Auto"
+                    ColumnSpacing="10"
+                    VerticalOptions="Center">
+
+                    <Label
+                        Grid.Column="0"
+                        Text="Скорость"
+                        FontSize="12"
+                        TextColor="#D6DEE8"
+                        VerticalOptions="Center" />
+
+                    <Slider
+                        Grid.Column="1"
+                        Minimum="0.5"
+                        Maximum="2.0"
+                        Value="{Binding TtsSpeechRate, Mode=TwoWay}"
+                        MinimumTrackColor="#D8E5F2"
+                        MaximumTrackColor="#526477"
+                        ThumbColor="#FFFFFF"
+                        HeightRequest="30"
+                        AutomationProperties.Name="Скорость озвучивания" />
+
+                    <Label
+                        Grid.Column="2"
+                        Text="{Binding TtsSpeechRateText}"
+                        FontSize="13"
+                        FontAttributes="Bold"
+                        TextColor="#FFFFFF"
+                        WidthRequest="42"
+                        HorizontalTextAlignment="End"
+                        VerticalOptions="Center" />
+
+                </Grid>
+
+                <Grid
                     ColumnDefinitions="*,Auto,Auto,*"
                     ColumnSpacing="12"
                     HeightRequest="68">
