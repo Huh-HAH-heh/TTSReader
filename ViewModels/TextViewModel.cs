@@ -9,7 +9,7 @@ using System.Windows.Input;
 
 namespace BookReader.ViewModels;
 
-public sealed class TextViewModel : INotifyPropertyChanged
+public sealed class TextViewModel : INotifyPropertyChanged, IDisposable
 {
     private readonly Fb2BookTextParser _textParser;
     private readonly AndroidTtsService _tts;
@@ -389,6 +389,13 @@ public sealed class TextViewModel : INotifyPropertyChanged
         field = value;
         OnPropertyChanged(propertyName);
         return true;
+    }
+
+    public void Dispose()
+    {
+        _tts.ParagraphStarted -= OnParagraphStarted;
+        _tts.ParagraphCompleted -= OnParagraphCompleted;
+        _tts.PlaybackStateChanged -= OnPlaybackStateChanged;
     }
 
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null)
