@@ -18,9 +18,7 @@ public partial class BookCard : ContentView
 
         if (shell == null)
         {
-            System.Diagnostics.Debug.WriteLine(
-                "Cannot open book: Shell is not available.");
-
+            await ShowNavigationErrorAsync("Навигация приложения ещё не готова.");
             return;
         }
 
@@ -37,6 +35,17 @@ public partial class BookCard : ContentView
         {
             System.Diagnostics.Debug.WriteLine(
                 $"Failed to open '{book.Title}': {ex}");
+
+            await ShowNavigationErrorAsync(ex.Message);
         }
+    }
+
+    private static async Task ShowNavigationErrorAsync(string message)
+    {
+        var page = Microsoft.Maui.Controls.Application.Current?
+            .Windows.FirstOrDefault()?.Page;
+
+        if (page != null)
+            await page.DisplayAlert("Не удалось открыть книгу", message, "OK");
     }
 }
