@@ -1,25 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Input;
+﻿using System.Windows.Input;
 
-namespace BookReader.Models
+namespace BookReader.Models;
+
+internal sealed class ViewModel
 {
-    internal class ViewModel
-    {
-        public string LibraryPath { get; set; }
+    public string LibraryPath { get; set; } = string.Empty;
+    public string FolderStatus { get; set; } = string.Empty;
+    public string LastScan { get; set; } = string.Empty;
+    public string BookCount { get; set; } = string.Empty;
 
-        public string FolderStatus { get; set; }
-
-        public string LastScan { get; set; }
-
-        public string BookCount { get; set; }
-
-        public ICommand PickFolderCommand { get; }
-
-        public ICommand ScanCommand { get; }
-    }
-
+    // The legacy model has no command owner yet, so commands remain explicitly optional.
+    public ICommand? PickFolderCommand { get; set; }
+    public ICommand? ScanCommand { get; set; }
 }
