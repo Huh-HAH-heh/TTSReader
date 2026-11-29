@@ -14,9 +14,12 @@ namespace BookReader
     {
         public static IServiceProvider Services { get; private set; } = null!;
 
-
         public static MauiApp CreateMauiApp()
         {
+            // sqlite-net-pcl uses SQLitePCLRaw.bundle_green.
+            // Register its native SQLite provider before creating or using any connection.
+            SQLitePCL.Batteries_V2.Init();
+
             var builder = MauiApp.CreateBuilder();
 
             builder
@@ -24,15 +27,9 @@ namespace BookReader
                 .UseMauiCommunityToolkit()
                 .ConfigureFonts(fonts =>
                 {
-                    fonts.AddFont(
-                        "OpenSans-Regular.ttf",
-                        "OpenSansRegular");
-
-                    fonts.AddFont(
-                        "OpenSans-Semibold.ttf",
-                        "OpenSansSemibold");
+                    fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+                    fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
                 });
-
 
             builder.Services.AddSingleton<StorageService>();
             builder.Services.AddSingleton<SettingsService>();
@@ -40,7 +37,6 @@ namespace BookReader
             builder.Services.AddSingleton<BookRepository>();
             builder.Services.AddSingleton<Logger>();
             builder.Services.AddSingleton<SeedService>();
-
 
             builder.Services.AddSingleton<BookFinderService>();
             builder.Services.AddSingleton<BookStorageService>();
@@ -50,16 +46,12 @@ namespace BookReader
             builder.Services.AddSingleton<LibraryImportService>();
             builder.Services.AddSingleton<Fb2BookTextParser>();
 
-
             builder.Services.AddSingleton<AndroidTtsService>();
-            
-
             builder.Services.AddSingleton<FolderPickerService>();
 
 #if ANDROID
             builder.Services.AddSingleton<AndroidFolderPickerService>();
 #endif
-
 
             builder.Services.AddTransient<TextViewModel>();
             builder.Services.AddSingleton<MainPageViewModelTextContentPaje>();
@@ -67,17 +59,12 @@ namespace BookReader
             builder.Services.AddTransient<ReaderPage>();
             builder.Services.AddSingleton<AppShell>();
 
-
 #if DEBUG
             builder.Logging.AddDebug();
 #endif
 
-
             var app = builder.Build();
-
-
             Services = app.Services;
-
 
             return app;
         }
