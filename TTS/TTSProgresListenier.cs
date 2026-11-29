@@ -1,19 +1,9 @@
-﻿
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace BookReader.TTS;
 
-namespace BookReader.TTS
-{
-    
 #if ANDROID
 using Android.Speech.Tts;
-#endif
 
-#if ANDROID
-public class TtsProgressListener : UtteranceProgressListener
+public sealed class TtsProgressListener : UtteranceProgressListener
 {
     private readonly AndroidTtsService _ttsService;
 
@@ -24,17 +14,17 @@ public class TtsProgressListener : UtteranceProgressListener
 
     public override void OnStart(string? utteranceId)
     {
+        _ttsService.OnSpeechStarted(utteranceId);
     }
 
     public override void OnDone(string? utteranceId)
     {
-        _ttsService.OnSpeechCompleted();
+        _ttsService.OnSpeechCompleted(utteranceId);
     }
 
     public override void OnError(string? utteranceId)
     {
-        _ttsService.OnSpeechCompleted();
+        _ttsService.OnSpeechCompleted(utteranceId);
     }
 }
 #endif
-}
