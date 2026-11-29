@@ -31,5 +31,6 @@ public partial class ReaderPage : ContentPage, IQueryAttributable
 
         _viewModel.StopForNavigation();
         await _viewModel.SaveProgressAsync();
+        _viewModel.Dispose();
     }
 }
