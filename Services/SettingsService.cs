@@ -1,19 +1,19 @@
-﻿using System;
+﻿using BookReader.Logging;
 using Microsoft.Maui.Storage;
-using BookReader.Logging;
 
 namespace BookReader.Services;
 
 public class SettingsService
 {
-    private readonly Logger _logger;
+    public const float MinSpeechRate = 0.5f;
+    public const float MaxSpeechRate = 2.0f;
 
+    private readonly Logger _logger;
 
     public SettingsService(Logger logger)
     {
         _logger = logger;
     }
-
 
     public string? LibraryUri
     {
@@ -21,81 +21,63 @@ public class SettingsService
         {
             try
             {
-                var folder = Preferences.Get(
-                    "LibraryUri",
-                    null);
-
+                var folder = Preferences.Get("LibraryUri", null);
 
                 if (string.IsNullOrWhiteSpace(folder))
-                {
-                    _logger.Info(
-                        "SETTINGS",
-                        "Library folder is not configured");
-                }
+                    _logger.Info("SETTINGS", "Library folder is not configured");
 
                 return folder;
             }
             catch (Exception ex)
             {
-                _logger.Error(
-                    "SETTINGS",
-                    $"Failed to read LibraryUri: {ex.Message}");
-
+                _logger.Error("SETTINGS", $"Failed to read LibraryUri: {ex.Message}");
                 return null;
             }
         }
-
         set
         {
             try
             {
-                Preferences.Set(
-                    "LibraryUri",
-                    value);
-
-
-                _logger.Info(
-                    "SETTINGS",
-                    $"Library folder saved: {value}");
+                Preferences.Set("LibraryUri", value);
+                _logger.Info("SETTINGS", $"Library folder saved: {value}");
             }
             catch (Exception ex)
             {
-                _logger.Error(
-                    "SETTINGS",
-                    $"Failed to save LibraryUri: {ex.Message}");
+                _logger.Error("SETTINGS", $"Failed to save LibraryUri: {ex.Message}");
             }
         }
     }
 
+    public bool HasLibraryFolder => !string.IsNullOrEmpty(LibraryUri);
 
-    public bool HasLibraryFolder
+    public float SpeechRate
     {
         get
         {
-            var result =
-                !string.IsNullOrEmpty(LibraryUri);
-
-
-            _logger.Info(
-                "SETTINGS",
-                $"Library folder exists: {result}");
-
-
-            return result;
+            try
+            {
+                var savedRate = Preferences.Get("SpeechRate", 1.0f);
+                return Math.Clamp(savedRate, MinSpeechRate, MaxSpeechRate);
+            }
+            catch (Exception ex)
+            {
+                _logger.Error("SETTINGS", $"Failed to read SpeechRate: {ex.Message}");
+                return 1.0f;
+            }
         }
-    }
-    public float SpeechRate
-    {
-        get => Preferences.Get("SpeechRate", 1.0f);
-
         set
         {
-            Preferences.Set("SpeechRate", value);
+            var speechRate = Math.Clamp(value, MinSpeechRate, MaxSpeechRate);
 
-            _logger.Info(
-                "SETTINGS",
-                $"SpeechRate = {value}");
+            try
+            {
+                Preferences.Set("SpeechRate", speechRate);
+                _logger.Info("SETTINGS", $"SpeechRate = {speechRate:0.0}x");
+            }
+            catch (Exception ex)
+            {
+                _logger.Error("SETTINGS", $"Failed to save SpeechRate: {ex.Message}");
+            }
         }
     }
-
 }
