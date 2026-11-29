@@ -72,9 +72,15 @@ public class MainPageViewModelTextContentPaje : INotifyPropertyChanged
         OnPropertyChanged(nameof(BooksCountText));
 
         if (Books.Count == 0)
-            StatusMessage = "В выбранной папке пока не найдено книг.";
+        {
+            StatusMessage = string.IsNullOrWhiteSpace(_settings.LibraryUri)
+                ? "Добавьте папку с FB2-книгами, чтобы начать."
+                : "В выбранной папке пока не найдено книг.";
+        }
         else
+        {
             StatusMessage = "Библиотека готова к чтению.";
+        }
     }
 
     private async Task AddDirectoryAsync()
