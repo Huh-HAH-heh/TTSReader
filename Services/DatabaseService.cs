@@ -5,11 +5,11 @@ using BookReader.Models;
 using BookReader.Logging;
 using System;
 using System.IO;
+using System.Threading;
 using System.Threading.Tasks;
 
 public class DatabaseService
 {
-    private readonly StorageService _storage;
     private readonly Logger _logger;
     private readonly SQLiteAsyncConnection _databaseConnection;
     private readonly Lazy<Task> _initialization;
@@ -21,15 +21,14 @@ public class DatabaseService
         StorageService storage,
         Logger logger)
     {
-        _storage = storage;
         _logger = logger;
 
         try
         {
-            _storage.Initialize();
+            storage.Initialize();
 
             var dbPath = Path.Combine(
-                _storage.DatabaseFolder,
+                storage.DatabaseFolder,
                 "BookReader.db3");
 
             _logger.Info("DATABASE", $"Database path: {dbPath}");
@@ -47,8 +46,7 @@ public class DatabaseService
             throw;
         }
 
-        // ExecutionAndPublication guarantees one shared initialization task,
-        // even when several repository calls arrive at the same time.
+        // All callers share exactly one asynchronous initialization task.
         _initialization = new Lazy<Task>(
             InitializeCoreAsync,
             LazyThreadSafetyMode.ExecutionAndPublication);
