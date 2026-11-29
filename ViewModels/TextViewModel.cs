@@ -88,6 +88,18 @@ public sealed class TextViewModel : INotifyPropertyChanged, IDisposable
             ? 0
             : (double)_currentParagraphIndex / (_currentParagraphs.Count - 1);
 
+    public double TtsSpeechRate
+    {
+        get => _tts.SpeechRate;
+        set
+        {
+            _tts.SetSpeechRate((float)value);
+            OnPropertyChanged(nameof(TtsSpeechRateText));
+        }
+    }
+
+    public string TtsSpeechRateText => $"{_tts.SpeechRate:0.0}×";
+
     public string PlayPauseText => _tts.IsSpeaking ? "Ⅱ" : "▶";
 
     public string PlaybackStatusText =>
