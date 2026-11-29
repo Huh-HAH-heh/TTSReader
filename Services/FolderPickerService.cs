@@ -54,7 +54,7 @@ public class FolderPickerService
 
             picker.FileTypeFilter.Add("*");
 
-            var mauiWindow = Application.Current?.Windows.FirstOrDefault();
+            var mauiWindow = Microsoft.Maui.Controls.Application.Current?.Windows.FirstOrDefault();
 
             if (mauiWindow?.Handler?.PlatformView is not { } platformWindow)
                 throw new InvalidOperationException("The application window is not ready.");
