@@ -1,77 +1,170 @@
 <?xml version="1.0" encoding="utf-8" ?>
-
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:viewmodels="clr-namespace:BookReader.ViewModels"
-    xmlns:models="clr-namespace:BookReader.Models"
     x:Class="BookReader.Views.ReaderPage"
     x:DataType="viewmodels:TextViewModel"
-    Title="Чтение книги">
+    BackgroundColor="#F1F3F6"
+    Title="Чтение">
 
     <Grid RowDefinitions="Auto,*,Auto">
 
-        <HorizontalStackLayout
+        <!-- Book and chapter information -->
+        <VerticalStackLayout
             Grid.Row="0"
-            Padding="10"
-            Spacing="10">
-
-            <Picker
-                WidthRequest="220"
-                Title="Глава"
-                ItemsSource="{Binding Document.Chapters}"
-                SelectedIndex="{Binding CurrentChapter}"
-                ItemDisplayBinding="{Binding Title}" />
-
-            <Button
-                Text="▶"
-                Command="{Binding StartTtsCommand}" />
-
-            <Button
-                Text="⏹"
-                Command="{Binding StopTtsCommand}" />
-
-        </HorizontalStackLayout>
-
-        <CollectionView
-            x:Name="ReaderCollection"
-            ItemsSource="{Binding Blocks}">
-
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:ReaderBlock">
-                    <Border
-                        Padding="8"
-                        Margin="0,4">
-
-                        <Label
-                            Text="{Binding Text}"
-                            FontSize="18" />
-
-                    </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-
-        </CollectionView>
-
-        <HorizontalStackLayout
-            Grid.Row="2"
-            HorizontalOptions="End"
-            Margin="10"
+            Padding="28,22,28,16"
             Spacing="5">
 
-            <Button
-                Text="←"
-                WidthRequest="35"
-                HeightRequest="35"
-                Clicked="PrevClicked" />
+            <Label
+                Text="{Binding Book.Title}"
+                FontSize="23"
+                FontAttributes="Bold"
+                TextColor="#202A36"
+                LineBreakMode="TailTruncation"
+                MaxLines="2" />
 
-            <Button
-                Text="→"
-                WidthRequest="35"
-                HeightRequest="35"
-                Clicked="NextClicked" />
+            <Grid ColumnDefinitions="*,Auto">
+                <Label
+                    Grid.Column="0"
+                    Text="{Binding CurrentChapterTitle}"
+                    FontSize="15"
+                    TextColor="#566477"
+                    LineBreakMode="TailTruncation" />
 
-        </HorizontalStackLayout>
+                <Label
+                    Grid.Column="1"
+                    Text="{Binding ChapterCounter}"
+                    FontSize="13"
+                    TextColor="#7C8795" />
+            </Grid>
+
+        </VerticalStackLayout>
+
+        <!-- The current paragraph is deliberately shown as a reading page,
+             not as a nested list of tiny cards. -->
+        <ScrollView
+            Grid.Row="1"
+            Padding="22,8"
+            VerticalScrollBarVisibility="Default">
+
+            <Border
+                Padding="34,36"
+                BackgroundColor="#FFFFFF"
+                Stroke="#E2E6EB"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 18">
+
+                <Label
+                    Text="{Binding CurrentParagraphText}"
+                    FontSize="23"
+                    LineHeight="1.45"
+                    TextColor="#252B33"
+                    HorizontalTextAlignment="Start"
+                    VerticalTextAlignment="Center" />
+
+            </Border>
+
+        </ScrollView>
+
+        <!-- Player-style TTS controls and paragraph navigation -->
+        <Border
+            Grid.Row="2"
+            Padding="22,16,22,18"
+            BackgroundColor="#202A36"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 20,20,0,0">
+
+            <VerticalStackLayout Spacing="12">
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label
+                        Grid.Column="0"
+                        Text="{Binding PlaybackStatusText}"
+                        FontSize="12"
+                        FontAttributes="Bold"
+                        TextColor="#B9C6D5"
+                        VerticalOptions="Center" />
+
+                    <Label
+                        Grid.Column="1"
+                        Text="{Binding ProgressText}"
+                        FontSize="13"
+                        TextColor="#FFFFFF"
+                        VerticalOptions="Center" />
+                </Grid>
+
+                <Grid
+                    ColumnDefinitions="*,Auto,Auto,*"
+                    ColumnSpacing="12"
+                    HeightRequest="68">
+
+                    <Button
+                        Grid.Column="0"
+                        Text="←"
+                        Command="{Binding PreviousParagraphCommand}"
+                        FontSize="30"
+                        FontAttributes="Bold"
+                        BackgroundColor="#344354"
+                        TextColor="#FFFFFF"
+                        CornerRadius="14"
+                        HeightRequest="62"
+                        HorizontalOptions="Fill"
+                        VerticalOptions="Center"
+                        AutomationProperties.Name="Предыдущий абзац" />
+
+                    <Button
+                        Grid.Column="1"
+                        Text="{Binding PlayPauseText}"
+                        Command="{Binding TogglePlaybackCommand}"
+                        FontSize="27"
+                        FontAttributes="Bold"
+                        BackgroundColor="#D8E5F2"
+                        TextColor="#1F2C3B"
+                        CornerRadius="32"
+                        WidthRequest="68"
+                        HeightRequest="62"
+                        VerticalOptions="Center"
+                        AutomationProperties.Name="Воспроизвести или поставить на паузу" />
+
+                    <Button
+                        Grid.Column="2"
+                        Text="■"
+                        Command="{Binding StopPlaybackCommand}"
+                        FontSize="21"
+                        BackgroundColor="#344354"
+                        TextColor="#FFFFFF"
+                        CornerRadius="14"
+                        WidthRequest="58"
+                        HeightRequest="62"
+                        VerticalOptions="Center"
+                        AutomationProperties.Name="Остановить озвучивание" />
+
+                    <Button
+                        Grid.Column="3"
+                        Text="→"
+                        Command="{Binding NextParagraphCommand}"
+                        FontSize="30"
+                        FontAttributes="Bold"
+                        BackgroundColor="#344354"
+                        TextColor="#FFFFFF"
+                        CornerRadius="14"
+                        HeightRequest="62"
+                        HorizontalOptions="Fill"
+                        VerticalOptions="Center"
+                        AutomationProperties.Name="Следующий абзац" />
+
+                </Grid>
+
+                <Label
+                    Text="Стрелки переключают абзацы · ▶ озвучивает с сохранённого места"
+                    FontSize="11"
+                    TextColor="#AAB6C4"
+                    HorizontalTextAlignment="Center" />
+
+            </VerticalStackLayout>
+
+        </Border>
 
     </Grid>
 
