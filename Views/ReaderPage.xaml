@@ -17,7 +17,7 @@
             Spacing="5">
 
             <Label
-                Text="{Binding Book.Title}"
+                Text="{Binding BookTitle}"
                 FontSize="23"
                 FontAttributes="Bold"
                 TextColor="#202A36"
@@ -73,7 +73,7 @@
             Padding="22,16,22,18"
             BackgroundColor="#202A36"
             StrokeThickness="0"
-            StrokeShape="RoundRectangle 20,20,0,0">
+            StrokeShape="RoundRectangle 18">
 
             <VerticalStackLayout Spacing="12">
 
