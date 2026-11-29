@@ -41,6 +41,26 @@ namespace BookReader.TTS
 
         public bool IsSpeaking => _isReading && !_isPaused;
         public bool IsPaused => _isPaused;
+        public float SpeechRate => _settings.SpeechRate;
+
+        public void SetSpeechRate(float value)
+        {
+            var speechRate = Math.Clamp(
+                value,
+                SettingsService.MinSpeechRate,
+                SettingsService.MaxSpeechRate);
+
+            _settings.SpeechRate = speechRate;
+
+#if ANDROID
+            if (_isReady)
+                _tts?.SetSpeechRate(speechRate);
+#elif WINDOWS
+            _synthesizer.Options.SpeakingRate = speechRate;
+#endif
+
+            _logger.Info("TTS", $"Speech rate changed to {speechRate:0.0}x");
+        }
 
 #if ANDROID
         private TextToSpeech? _tts;
@@ -162,10 +182,7 @@ namespace BookReader.TTS
             _settings = settings;
 
             _synthesizer = new SpeechSynthesizer();
-            _synthesizer.Options.SpeakingRate = Math.Clamp(
-                (double)_settings.SpeechRate,
-                0.5,
-                6.0);
+            _synthesizer.Options.SpeakingRate = _settings.SpeechRate;
 
             var russianVoice = SpeechSynthesizer.AllVoices.FirstOrDefault(
                 voice => voice.Language.StartsWith(
@@ -198,6 +215,9 @@ namespace BookReader.TTS
 
             try
             {
+                // Apply the persisted setting before synthesizing each paragraph.
+                _synthesizer.Options.SpeakingRate = _settings.SpeechRate;
+
                 var stream = await _synthesizer.SynthesizeTextToStreamAsync(
                     _paragraphs[index]);
 
