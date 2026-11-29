@@ -7,6 +7,7 @@ namespace BookReader.Repositories
     public class BookRepository
     {
         private readonly DatabaseService _database;
+       
         public BookRepository(DatabaseService database)
         {
             _database=database;

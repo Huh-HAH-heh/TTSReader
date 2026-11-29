@@ -12,7 +12,21 @@ public class DatabaseService
     private readonly StorageService _storage;
     private readonly Logger _logger;
 
-    public SQLiteAsyncConnection Database { get; }
+    private readonly SQLiteAsyncConnection _databaseConnection;
+    private bool _isInitialized = false;
+    public SQLiteAsyncConnection Database
+    {
+        get
+        {
+            if (!_isInitialized)
+            {
+                // Если таблицы еще нет, принудительно инициализируем прямо сейчас
+                InitializeAsync().GetAwaiter().GetResult();
+            }
+            // Возвращаем физическое подключение без бесконечного зацикливания
+            return _databaseConnection;
+        }
+    }
 
 
     public DatabaseService(
@@ -37,7 +51,8 @@ public class DatabaseService
                 $"Database path: {dbPath}");
 
 
-            Database = new SQLiteAsyncConnection(dbPath);
+            _databaseConnection = new SQLiteAsyncConnection(dbPath);
+
 
 
             _logger.Info(
@@ -57,7 +72,8 @@ public class DatabaseService
     public async Task InitializeAsync()
     {
         var startTime = DateTime.Now;
-
+       
+        if (_isInitialized) return;
 
         _logger.Info(
             "DATABASE",
@@ -66,7 +82,9 @@ public class DatabaseService
 
         try
         {
-            await Database.CreateTableAsync<Book>();
+            await _databaseConnection.CreateTableAsync<Book>();
+
+            _isInitialized = true;
 
 
             _logger.Info(

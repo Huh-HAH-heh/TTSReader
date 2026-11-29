@@ -60,22 +60,43 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <AndroidResource Remove="Core\**" />
+	  <AndroidResource Remove="Data\**" />
+	  <AndroidResource Remove="Parser\**" />
+	  <AndroidResource Remove="Storage\**" />
+	  <AndroidResource Remove="Tests\**" />
+	  <Compile Remove="Core\**" />
+	  <Compile Remove="Data\**" />
+	  <Compile Remove="Parser\**" />
+	  <Compile Remove="Storage\**" />
+	  <Compile Remove="Tests\**" />
+	  <EmbeddedResource Remove="Core\**" />
+	  <EmbeddedResource Remove="Data\**" />
+	  <EmbeddedResource Remove="Parser\**" />
+	  <EmbeddedResource Remove="Storage\**" />
+	  <EmbeddedResource Remove="Tests\**" />
+	  <MauiCss Remove="Core\**" />
+	  <MauiCss Remove="Data\**" />
+	  <MauiCss Remove="Parser\**" />
+	  <MauiCss Remove="Storage\**" />
+	  <MauiCss Remove="Tests\**" />
+	  <MauiXaml Remove="Core\**" />
+	  <MauiXaml Remove="Data\**" />
+	  <MauiXaml Remove="Parser\**" />
+	  <MauiXaml Remove="Storage\**" />
+	  <MauiXaml Remove="Tests\**" />
+	  <None Remove="Core\**" />
+	  <None Remove="Data\**" />
+	  <None Remove="Parser\**" />
+	  <None Remove="Storage\**" />
+	  <None Remove="Tests\**" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<PackageReference Include="CommunityToolkit.Maui" Version="10.0.0" />
 		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="9.0.9" />
 		<PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <Folder Include="Core\Enums\" />
-	  <Folder Include="Core\Extensions\" />
-	  <Folder Include="Core\Constants\" />
-	  <Folder Include="Data\Database\" />
-	  <Folder Include="Data\Entitirs\" />
-	  <Folder Include="Data\Repositories\" />
-	  <Folder Include="Storage\" />
-	  <Folder Include="Tests\" />
-	  <Folder Include="Parser\" />
 	</ItemGroup>
 
 	<ItemGroup>
