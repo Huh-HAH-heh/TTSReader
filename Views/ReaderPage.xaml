@@ -3,76 +3,73 @@
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:viewmodels="clr-namespace:BookReader.ViewModels"
+    xmlns:models="clr-namespace:BookReader.Models"
     x:Class="BookReader.Views.ReaderPage"
+    x:DataType="viewmodels:TextViewModel"
     Title="Чтение книги">
 
     <Grid RowDefinitions="Auto,*,Auto">
 
-        <!-- Верхняя панель -->
         <HorizontalStackLayout
-        Grid.Row="0"
-        Padding="10"
-        Spacing="10">
+            Grid.Row="0"
+            Padding="10"
+            Spacing="10">
 
             <Picker
-            WidthRequest="220"
-            Title="Глава"
-            ItemsSource="{Binding Chapters}"
-            SelectedItem="{Binding SelectedChapter}" />
+                WidthRequest="220"
+                Title="Глава"
+                ItemsSource="{Binding Document.Chapters}"
+                SelectedIndex="{Binding CurrentChapter}"
+                ItemDisplayBinding="{Binding Title}" />
 
             <Button
-            Text="▶"
-            Command="{Binding StartTtsCommand}" />
+                Text="▶"
+                Command="{Binding StartTtsCommand}" />
 
             <Button
-            Text="⏹"
-            Command="{Binding StopTtsCommand}" />
+                Text="⏹"
+                Command="{Binding StopTtsCommand}" />
 
         </HorizontalStackLayout>
 
-        <!-- Текст -->
         <CollectionView
-    x:Name="ReaderCollection"
-    ItemsSource="{Binding Blocks}">
+            x:Name="ReaderCollection"
+            ItemsSource="{Binding Blocks}">
 
             <CollectionView.ItemTemplate>
-
-                <DataTemplate>
-
+                <DataTemplate x:DataType="models:ReaderBlock">
                     <Border
-                Padding="8"
-                Margin="0,4">
+                        Padding="8"
+                        Margin="0,4">
 
                         <Label
-                    Text="{Binding Text}"
-                    FontSize="18"/>
+                            Text="{Binding Text}"
+                            FontSize="18" />
 
                     </Border>
-
                 </DataTemplate>
-
             </CollectionView.ItemTemplate>
 
         </CollectionView>
 
-        <!-- Нижняя навигация -->
         <HorizontalStackLayout
-        Grid.Row="2"
-        HorizontalOptions="End"
-        Margin="10"
-        Spacing="5">
+            Grid.Row="2"
+            HorizontalOptions="End"
+            Margin="10"
+            Spacing="5">
 
             <Button
-            Text="←"
-            WidthRequest="35"
-            HeightRequest="35"
-            Clicked="PrevClicked"/>
+                Text="←"
+                WidthRequest="35"
+                HeightRequest="35"
+                Clicked="PrevClicked" />
 
             <Button
-            Text="→"
-            WidthRequest="35"
-            HeightRequest="35"
-            Clicked="NextClicked"/>
+                Text="→"
+                WidthRequest="35"
+                HeightRequest="35"
+                Clicked="NextClicked" />
 
         </HorizontalStackLayout>
 
