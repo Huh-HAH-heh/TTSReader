@@ -94,6 +94,12 @@
                         VerticalOptions="Center" />
                 </Grid>
 
+                <ProgressBar
+                    Progress="{Binding PlaybackProgress}"
+                    ProgressColor="#D8E5F2"
+                    BackgroundColor="#344354"
+                    HeightRequest="4" />
+
                 <Grid
                     ColumnDefinitions="*,Auto,Auto,*"
                     ColumnSpacing="12"
