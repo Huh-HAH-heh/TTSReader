@@ -1,5 +1,6 @@
 ﻿using BookReader.Logging;
 using BookReader.Services;
+using Microsoft.Maui.ApplicationModel;
 using System;
 using System.Collections.Generic;
 using System.Linq;
