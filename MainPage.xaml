@@ -1,54 +1,102 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
-<ContentPage 
+<ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:views="clr-namespace:BookReader.Views"
     xmlns:viewmodels="clr-namespace:BookReader.ViewModels"
+    xmlns:models="clr-namespace:BookReader.Models"
     x:Class="BookReader.MainPage"
- x:DataType="viewmodels:MainPageViewModelTextContentPaje"
-    BackgroundColor="#F5F5F5">
+    x:DataType="viewmodels:MainPageViewModelTextContentPaje"
+    Title="Библиотека"
+    BackgroundColor="#F4F5F7">
 
-    <ScrollView>
+    <Grid
+        Padding="24,20"
+        RowDefinitions="Auto,Auto,*"
+        RowSpacing="20">
 
         <VerticalStackLayout
-            Padding="20"
-            Spacing="20">
+            Grid.Row="0"
+            Spacing="5">
 
             <Label
-                Text="Предпросмотр BookCard"
-                FontSize="24"
+                Text="Моя библиотека"
+                FontSize="30"
                 FontAttributes="Bold"
-                HorizontalOptions="Center"
-                TextColor="#212121"/>
-            <HorizontalStackLayout
-    Spacing="10">
+                TextColor="#20242B" />
 
-                <Button
-        Text="Добавить папку"
-        Command="{Binding AddDirectoryCommand}" />
-
-                <Button
-        Text="Импортировать"
-        Command="{Binding ImportCommand}" />
-
-            </HorizontalStackLayout>
-            <CollectionView
-    ItemsSource="{Binding Books}">
-
-                <CollectionView.ItemTemplate>
-
-                    <DataTemplate>
-
-                        <views:BookCard />
-
-                    </DataTemplate>
-
-                </CollectionView.ItemTemplate>
-
-            </CollectionView>
+            <Label
+                Text="Все ваши книги в одном месте"
+                FontSize="14"
+                TextColor="#737984" />
 
         </VerticalStackLayout>
 
-    </ScrollView>
+        <Grid
+            Grid.Row="1"
+            ColumnDefinitions="*,*"
+            ColumnSpacing="12">
+
+            <Button
+                Grid.Column="0"
+                Text="Добавить папку"
+                Command="{Binding AddDirectoryCommand}"
+                BackgroundColor="#26364A"
+                TextColor="White"
+                CornerRadius="10"
+                HeightRequest="48"
+                FontAttributes="Bold" />
+
+            <Button
+                Grid.Column="1"
+                Text="Импортировать"
+                Command="{Binding ImportCommand}"
+                BackgroundColor="#E3E8EF"
+                TextColor="#26364A"
+                CornerRadius="10"
+                HeightRequest="48"
+                FontAttributes="Bold" />
+
+        </Grid>
+
+        <CollectionView
+            Grid.Row="2"
+            ItemsSource="{Binding Books}"
+            SelectionMode="None"
+            ItemsLayout="VerticalList"
+            ItemSizingStrategy="MeasureAllItems">
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout
+                    Padding="24"
+                    Spacing="8"
+                    VerticalOptions="Center"
+                    HorizontalOptions="Center">
+
+                    <Label
+                        Text="Библиотека пока пуста"
+                        FontSize="20"
+                        FontAttributes="Bold"
+                        TextColor="#343A46"
+                        HorizontalTextAlignment="Center" />
+
+                    <Label
+                        Text="Добавьте папку с FB2-книгами или запустите импорт."
+                        FontSize="14"
+                        TextColor="#737984"
+                        HorizontalTextAlignment="Center" />
+
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="models:Book">
+                    <views:BookCard />
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+        </CollectionView>
+
+    </Grid>
 
 </ContentPage>
