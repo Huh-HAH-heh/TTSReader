@@ -39,3 +39,23 @@
 Файлы DOCX подготовлены для сдачи отдельно от исходников Markdown и PlantUML. Их текущие версии входят в архив проектной документации, приложенный к задаче в ChatGPT.
 
 Перед сдачей следует получить подписи и даты утверждения. Не подтверждённые результаты испытаний нельзя отмечать как PASS.
+
+## Генерация SVG и PNG
+
+В репозитории есть скрипт `tools/render_plantuml.py`. Он рекурсивно находит все `.puml` в `documentation/diagrams/` и отправляет их на PlantUML Server, сохраняя SVG и PNG в `documentation/diagrams/rendered/`.
+
+Из корня репозитория:
+
+```powershell
+py tools\render_plantuml.py
+```
+
+Дополнительные параметры:
+
+```powershell
+py tools\render_plantuml.py --input documentation\diagrams --output documentation\diagrams\rendered
+py tools\render_plantuml.py --formats svg
+py tools\render_plantuml.py --server http://localhost:8080
+```
+
+Сторонние Python-пакеты не нужны. Для публичного сервера содержимое диаграммы передаётся в закодированном URL. Не используй публичный сервер для конфиденциальных схем; для таких файлов укажи адрес локального PlantUML Server через `--server`.
