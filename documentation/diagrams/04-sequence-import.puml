@@ -1,0 +1,40 @@
+@startuml
+actor Reader
+participant MainPage
+participant MainPageViewModel as VM
+participant FolderPickerService as Picker
+participant LibraryImportService as Library
+participant BookStorageService as Storage
+participant ImportService as Scanner
+participant Fb2Parser as Parser
+participant Fb2CoverExtractor as Cover
+participant BookRepository as Repo
+database SQLite
+Reader -> MainPage: AddDirectoryCommand
+MainPage -> VM: AddDirectoryAsync()
+VM -> Picker: PickFolderAsync()
+Picker --> VM: URI / path
+VM -> VM: Save LibraryUri in Preferences
+VM -> Library: ImportAsync()
+Library -> Storage: Copy FB2 to app storage
+Storage --> Library: Copy result
+Library -> Scanner: ScanAsync()
+loop for each FB2
+  Scanner -> Repo: ExistsAsync(FilePath)
+  Repo -> SQLite: SELECT by FilePath
+  alt New file
+    Scanner -> Parser: ParseAsync(path)
+    Parser --> Scanner: title / author
+    Scanner -> Cover: ExtractAsync(path)
+    Cover --> Scanner: cover path / null
+    Scanner -> Repo: AddAsync(Book)
+    Repo -> SQLite: INSERT
+  else Already registered
+    Scanner -> Scanner: Skip duplicate path
+  end
+end
+VM -> Repo: GetVisibleBooksAsync()
+Repo -> SQLite: SELECT Visible ORDER BY Title
+SQLite --> VM: Book collection
+VM --> MainPage: Refresh UI collection
+@enduml
