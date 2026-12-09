@@ -1,0 +1,53 @@
+@startuml
+hide methods
+class Book {
+  Guid Id
+  string Title
+  string Author
+  BookStatus Status
+  string FilePath
+  string? CoverPath
+  DateTime AddedAt
+  DateTime? LastOpenedAt
+  int LastChapterIndex
+  int LastParagraphIndex
+  bool TtsEnabled
+}
+enum BookStatus {
+  Visible
+  Hidden
+  Broken
+  Missing
+}
+class BookDocument {
+  List<Chapter> Chapters
+}
+class Chapter {
+  string Title
+  List<Paragraph> Paragraphs
+}
+class Paragraph {
+  ParagraphType Type
+  List<Sentence> Sentences
+}
+class Sentence {
+  string Text
+}
+enum ParagraphType {
+  Paragraph
+  Subtitle
+  TextAuthor
+  Epigraph
+  Cite
+  Poem
+  Stanza
+}
+BookDocument "1" *-- "0..*" Chapter
+Chapter "1" *-- "0..*" Paragraph
+Paragraph "1" *-- "0..*" Sentence
+Book --> BookStatus
+note right of Book
+Прогресс фиксируется индексами
+главы и абзаца.
+end note
+@enduml
