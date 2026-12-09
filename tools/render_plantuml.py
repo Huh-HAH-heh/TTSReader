@@ -178,7 +178,7 @@ def main() -> int:
             continue
 
         for output_format in args.formats:
-            target = output_base.with_suffix(f".{output_format}")
+            target = output_base.with_name(output_base.name + f".{output_format}")
             try:
                 payload = render_diagram(
                     source=source,
