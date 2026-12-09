@@ -1,0 +1,52 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #EEF4FF
+  BorderColor #375B8C
+  ArrowColor #52657E
+}
+skinparam actorStyle awesome
+
+title BookReader — диаграмма вариантов использования
+
+actor "Пользователь" as User
+actor "Системный выбор каталога Android" as Picker
+actor "Android Text-to-Speech" as TTS
+
+rectangle "Мобильное приложение BookReader" {
+  usecase "Выбрать папку библиотеки" as UC_Folder
+  usecase "Просмотреть библиотеку" as UC_Library
+  usecase "Импортировать книги\nв формате FB2" as UC_Import
+  usecase "Найти FB2-файлы" as UC_Find
+  usecase "Разобрать метаданные\nи структуру FB2" as UC_Parse
+  usecase "Сохранить сведения\nо книге в SQLite" as UC_SaveBook
+  usecase "Извлечь обложку\n(если присутствует)" as UC_Cover
+  usecase "Открыть книгу и\nчитать текст" as UC_Read
+  usecase "Перейти между главами" as UC_Chapters
+  usecase "Запустить / остановить\nозвучивание текста" as UC_Speech
+  usecase "Настроить скорость речи" as UC_Rate
+  usecase "Сохранить настройки" as UC_SaveSettings
+}
+
+User -- UC_Folder
+User -- UC_Library
+User -- UC_Import
+User -- UC_Read
+User -- UC_Chapters
+User -- UC_Speech
+User -- UC_Rate
+Picker -- UC_Folder
+TTS -- UC_Speech
+
+UC_Import ..> UC_Find : <<include>>
+UC_Import ..> UC_Parse : <<include>>
+UC_Import ..> UC_SaveBook : <<include>>
+UC_Cover ..> UC_Parse : <<extend>>\n[обложка присутствует]
+UC_Rate ..> UC_SaveSettings : <<include>>
+
+note bottom of UC_SaveSettings
+Папка библиотеки и скорость речи\nсохраняются в настройках приложения.
+end note
+@enduml
