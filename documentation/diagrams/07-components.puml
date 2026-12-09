@@ -1,0 +1,55 @@
+@startuml
+skinparam componentStyle rectangle
+package "Presentation" {
+  [MainPage.xaml] as MainUI
+  [ReaderPage.xaml] as ReaderUI
+}
+package "ViewModels" {
+  [MainPageViewModel] as MainVM
+  [TextViewModel] as ReaderVM
+}
+package "Application services" {
+  [FolderPickerService] as Picker
+  [LibraryImportService] as Library
+  [BookStorageService] as Storage
+  [ImportService] as Import
+  [Fb2Parser] as Metadata
+  [Fb2CoverExtractor] as Cover
+  [Fb2BookTextParser] as TextParser
+  [SettingsService] as Settings
+}
+package "Persistence" {
+  [BookRepository] as Repo
+  [DatabaseService] as DB
+  database "SQLite" as SQLite
+}
+package "Platform APIs" {
+  [Android Folder Picker / SAF] as AndroidPicker
+  [Windows FolderPicker] as WindowsPicker
+  [Android TextToSpeech] as AndroidTTS
+  [Windows SpeechSynthesizer + MediaPlayer] as WindowsTTS
+}
+MainUI --> MainVM
+ReaderUI --> ReaderVM
+MainVM --> Picker
+MainVM --> Library
+MainVM --> Repo
+Library --> Storage
+Library --> Import
+Import --> Metadata
+Import --> Cover
+Import --> Repo
+ReaderVM --> TextParser
+ReaderVM --> Repo
+ReaderVM --> Settings
+ReaderVM --> AndroidTTS
+ReaderVM --> WindowsTTS
+Repo --> DB
+DB --> SQLite
+Picker --> AndroidPicker
+Picker --> WindowsPicker
+note bottom
+Логические зависимости; фактическая регистрация DI
+и compile-time ветви проверяются по исходникам.
+end note
+@enduml
