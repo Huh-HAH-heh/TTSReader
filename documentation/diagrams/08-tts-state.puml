@@ -1,0 +1,10 @@
+@startuml
+[*] --> Ready
+Ready --> Speaking : Start
+Speaking --> Paused : Pause
+Paused --> Speaking : Resume
+Speaking --> Ready : Stop
+Paused --> Ready : Stop
+Speaking --> Ready : Finish
+Speaking --> Ready : Error
+@enduml
