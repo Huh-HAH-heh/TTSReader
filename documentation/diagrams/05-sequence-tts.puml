@@ -3,29 +3,40 @@ actor Reader
 participant ReaderPage
 participant TextViewModel as VM
 participant Fb2BookTextParser as Parser
-participant "Platform TTS service" as TTS
+participant AndroidTtsService as TTS
+participant SettingsService as Settings
 participant BookRepository as Repo
 database SQLite
-Reader -> ReaderPage: Select book
-ReaderPage -> VM: SetBook(book)
-VM -> TTS: Stop previous playback
+Reader -> ReaderPage: Open book
+ReaderPage -> VM: Book = selectedBook
+VM -> TTS: Stop()
 VM -> Parser: Parse(FilePath)
 Parser --> VM: BookDocument
-VM -> VM: Validate chapter/paragraph indexes
-VM -> Repo: UpdateAsync(book)
+VM -> VM: Restore chapter / paragraph indexes
+VM -> Repo: Save progress
 Repo -> SQLite: UPDATE Book
 Reader -> ReaderPage: Play
 ReaderPage -> VM: TogglePlaybackCommand
-VM -> TTS: Start(paragraphs, currentIndex, rate)
-loop paragraph sequence
-  TTS --> VM: ParagraphStarted(index)
-  VM -> Repo: Save progress
-  Repo -> SQLite: UPDATE Book
-  TTS --> VM: ParagraphCompleted(index)
+VM -> TTS: Start(paragraphs, currentIndex)
+alt Android build
+  TTS -> TTS: Android TextToSpeech.Speak()
+  loop each paragraph
+    TTS --> VM: ParagraphStarted(index)
+    TTS --> VM: ParagraphCompleted(index)
+  end
+else Windows build
+  TTS -> TTS: SpeechSynthesizer.SynthesizeTextToStreamAsync()
+  TTS -> TTS: MediaPlayer.Play()
+  loop each paragraph
+    TTS --> VM: ParagraphStarted(index)
+    TTS --> VM: ParagraphCompleted(index)
+  end
 end
-Reader -> ReaderPage: Previous / Next
-ReaderPage -> VM: MoveParagraphAsync(direction)
-VM -> TTS: Stop current playback
-VM -> VM: Change current paragraph
-VM -> Repo: Save progress
+VM -> Repo: Save updated progress
+Repo -> SQLite: UPDATE Book
+Reader -> ReaderPage: Pause / Resume / Stop / change rate
+ReaderPage -> VM: Playback command / slider value
+VM -> TTS: Pause() / Resume() / Stop() / SetSpeechRate()
+TTS -> Settings: Persist SpeechRate
+Settings --> TTS: saved value
 @enduml

@@ -1,14 +1,15 @@
 @startuml
 skinparam componentStyle rectangle
-package "Presentation" {
+package "Представление" {
   [MainPage.xaml] as MainUI
   [ReaderPage.xaml] as ReaderUI
+  [BookCard.xaml] as Card
 }
 package "ViewModels" {
-  [MainPageViewModel] as MainVM
+  [MainPageViewModelTextContentPaje] as MainVM
   [TextViewModel] as ReaderVM
 }
-package "Application services" {
+package "Сервисы приложения" {
   [FolderPickerService] as Picker
   [LibraryImportService] as Library
   [BookStorageService] as Storage
@@ -18,38 +19,42 @@ package "Application services" {
   [Fb2BookTextParser] as TextParser
   [SettingsService] as Settings
 }
-package "Persistence" {
+package "Хранение" {
   [BookRepository] as Repo
   [DatabaseService] as DB
   database "SQLite" as SQLite
+  folder "AppData / Books / Covers" as Files
 }
-package "Platform APIs" {
-  [Android Folder Picker / SAF] as AndroidPicker
-  [Windows FolderPicker] as WindowsPicker
+package "Платформенные API" {
+  [Android SAF] as SAF
+  [Windows FolderPicker] as WinPicker
   [Android TextToSpeech] as AndroidTTS
   [Windows SpeechSynthesizer + MediaPlayer] as WindowsTTS
 }
 MainUI --> MainVM
+Card --> MainVM
 ReaderUI --> ReaderVM
 MainVM --> Picker
 MainVM --> Library
 MainVM --> Repo
 Library --> Storage
 Library --> Import
+Storage --> Files
 Import --> Metadata
 Import --> Cover
 Import --> Repo
 ReaderVM --> TextParser
 ReaderVM --> Repo
 ReaderVM --> Settings
-ReaderVM --> AndroidTTS
-ReaderVM --> WindowsTTS
+ReaderVM --> AndroidTTS : ANDROID build
+ReaderVM --> WindowsTTS : WINDOWS build
+Picker --> SAF : ANDROID build
+Picker --> WinPicker : WINDOWS build
 Repo --> DB
 DB --> SQLite
-Picker --> AndroidPicker
-Picker --> WindowsPicker
 note bottom
-Логические зависимости; фактическая регистрация DI
-и compile-time ветви проверяются по исходникам.
+AndroidTtsService.cs содержит условные
+ANDROID / WINDOWS ветви. Название класса
+историческое и не означает Android-only реализацию.
 end note
 @enduml

@@ -1,5 +1,6 @@
 @startuml
 hide methods
+skinparam classAttributeIconSize 0
 class Book {
   Guid Id
   string Title
@@ -42,12 +43,31 @@ enum ParagraphType {
   Poem
   Stanza
 }
+class ReaderBlock {
+  int Index
+  int ChapterIndex
+  string ChapterTitle
+  string Text
+  bool IsCurrent
+}
+class ChapterInfo {
+  int Index
+  string Title
+  int FirstBlockIndex
+}
+Book --> BookStatus
 BookDocument "1" *-- "0..*" Chapter
 Chapter "1" *-- "0..*" Paragraph
 Paragraph "1" *-- "0..*" Sentence
-Book --> BookStatus
 note right of Book
-Прогресс фиксируется индексами
+Прогресс сохраняется по индексам
 главы и абзаца.
+TtsEnabled присутствует в модели;
+активный UI-сценарий не подтверждён.
+end note
+note bottom of BookDocument
+ReaderBlock и ChapterInfo являются
+вспомогательными моделями чтения;
+они не являются таблицами SQLite.
 end note
 @enduml

@@ -1,21 +1,36 @@
 @startuml
 start
 :Пользователь выбирает каталог;
-:FolderPickerService возвращает URI/путь;
-:Сохранить выбранный каталог в Preferences;
-:Скопировать FB2 во внутреннее хранилище;
-:Просканировать каталог и вложенные папки;
+:FolderPickerService получает URI или путь;
+:SettingsService сохраняет LibraryUri;
+if (Платформа?) then (Android)
+  :BookStorageService обходит SAF;
+  :Копирует FB2 по имени файла
+  в общую папку Books;
+  note right
+    Совпадающее имя назначения
+    может быть пропущено.
+  end note
+else (Windows)
+  :BookStorageService копирует FB2
+  с сохранением относительных путей;
+endif
+:ImportService сканирует Books рекурсивно;
 while (Есть следующий FB2?) is (да)
-  :Проверить FilePath в SQLite;
-  if (Книга уже зарегистрирована?) then (да)
+  :BookRepository проверяет FilePath;
+  if (Запись уже существует?) then (да)
     :Пропустить повторную регистрацию;
   else (нет)
-    :Извлечь название и автора;
-    :Попытаться извлечь обложку;
-    :Создать запись Book;
-    :Сохранить запись в SQLite;
+    :Fb2Parser извлекает название и автора;
+    :Fb2CoverExtractor ищет встроенную обложку;
+    :Создать сущность Book;
+    :Сохранить Book в SQLite;
+  endif
+  if (Ошибка отдельного файла?) then (да)
+    :Записать ошибку в Logger;
+    :Продолжить обработку следующих файлов;
   endif
 endwhile (нет)
-:Обновить список видимых книг;
+:ViewModel обновляет список Visible книг;
 stop
 @enduml

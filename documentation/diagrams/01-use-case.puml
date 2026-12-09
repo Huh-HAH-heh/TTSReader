@@ -1,19 +1,18 @@
 @startuml
 left to right direction
 actor "Читатель" as Reader
-rectangle "TTSReader" {
+rectangle "TTSReader / BookReader" {
   usecase "Выбрать каталог книг" as UC1
-  usecase "Импортировать FB2" as UC2
+  usecase "Импортировать книги FB2" as UC2
   usecase "Просмотреть библиотеку" as UC3
   usecase "Открыть книгу" as UC4
   usecase "Читать текущий абзац" as UC5
-  usecase "Перейти к предыдущему/следующему абзацу" as UC6
-  usecase "Запустить озвучивание" as UC7
-  usecase "Приостановить / возобновить" as UC8
-  usecase "Остановить озвучивание" as UC9
-  usecase "Изменить скорость речи" as UC10
-  usecase "Сохранить позицию чтения" as UC11
-  usecase "Восстановить позицию" as UC12
+  usecase "Перейти к предыдущему / следующему абзацу" as UC6
+  usecase "Озвучить текст" as UC7
+  usecase "Управлять воспроизведением" as UC8
+  usecase "Изменить скорость речи" as UC9
+  usecase "Сохранить позицию чтения" as UC10
+  usecase "Восстановить позицию" as UC11
 }
 Reader --> UC1
 Reader --> UC3
@@ -23,13 +22,13 @@ Reader --> UC6
 Reader --> UC7
 Reader --> UC8
 Reader --> UC9
-Reader --> UC10
 UC1 .> UC2 : <<include>>
-UC4 .> UC12 : <<include>>
-UC6 .> UC11 : <<include>>
-UC7 .> UC11 : <<include>>
+UC4 .> UC11 : <<include>>
+UC6 .> UC10 : <<include>>
+UC7 .> UC10 : <<include>>
+UC8 .> UC10 : <<include>>
 note bottom of UC2
-Импорт поддерживает FB2.
-EPUB/PDF не входят в текущую версию.
+Текущий импорт ориентирован на FB2.
+EPUB и PDF не входят в текущий объём.
 end note
 @enduml

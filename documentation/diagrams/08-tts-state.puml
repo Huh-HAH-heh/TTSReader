@@ -1,10 +1,18 @@
 @startuml
 [*] --> Ready
-Ready --> Speaking : Start
+Ready --> Speaking : Start(paragraphs)
 Speaking --> Paused : Pause
 Paused --> Speaking : Resume
 Speaking --> Ready : Stop
 Paused --> Ready : Stop
-Speaking --> Ready : Finish
-Speaking --> Ready : Error
+Speaking --> Ready : All paragraphs completed
+Speaking --> Ready : Synthesis / playback error
+Ready --> Ready : Empty paragraph list
+note right of Speaking
+Позиция абзаца обновляется
+по событиям начала/завершения.
+Состояние воспроизведения и
+сохранение Book-прогресса —
+разные механизмы.
+end note
 @enduml
