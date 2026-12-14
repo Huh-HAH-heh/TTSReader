@@ -54,9 +54,15 @@
 
 ## Сборка Windows x64
 
-Требуется .NET 9 SDK и .NET MAUI workload для Windows. Команды:
+Проект использует .NET 9.0.321 и соответствующий MAUI workload. Для выбора нужного SDK создайте в корне временный файл global.json:
 
-    dotnet workload install maui-windows
-    dotnet publish BookReader.csproj -f net9.0-windows10.0.19041.0 -c Release -p:RuntimeIdentifierOverride=win10-x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true -p:SelfContained=true
+    {"sdk":{"version":"9.0.321","rollForward":"latestPatch"}}
+
+Затем выполните в PowerShell:
+
+    dotnet workload install maui-windows --skip-manifest-update
+    dotnet publish BookReader.csproj -f net9.0-windows10.0.19041.0 -c Release -p:TargetFrameworks=net9.0-windows10.0.19041.0 -p:CheckEolWorkloads=false -p:RuntimeIdentifierOverride=win10-x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true -p:SelfContained=true
+
+.NET 9 снят с поддержки. Указанная конфигурация нужна только для воспроизводимости текущего Preview и не заменяет миграцию на поддерживаемую LTS-версию.
 
 Автоматическая сборка и публикация Preview выполняются workflow Publish Windows preview.
