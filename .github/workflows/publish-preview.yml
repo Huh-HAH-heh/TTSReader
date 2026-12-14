@@ -33,15 +33,21 @@ jobs:
       - name: Install .NET 9 SDK
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "9.0.x"
+          dotnet-version: "9.0.321"
+
+      - name: Pin project SDK
+        shell: pwsh
+        run: |
+          '{"sdk":{"version":"9.0.321","rollForward":"latestPatch"}}' | Set-Content -Path global.json -Encoding utf8
+          dotnet --version
 
       - name: Install .NET MAUI Windows workload
-        run: dotnet workload install maui-windows
+        run: dotnet workload install maui-windows --skip-manifest-update
 
       - name: Publish unpackaged self-contained app
         shell: pwsh
         run: |
-          dotnet publish BookReader.csproj -f net9.0-windows10.0.19041.0 -c Release -p:RuntimeIdentifierOverride=win10-x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true -p:SelfContained=true -o artifacts/publish
+          dotnet publish BookReader.csproj -f net9.0-windows10.0.19041.0 -c Release -p:TargetFrameworks=net9.0-windows10.0.19041.0 -p:CheckEolWorkloads=false -p:RuntimeIdentifierOverride=win10-x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true -p:SelfContained=true -o artifacts/publish
           if ($LASTEXITCODE -ne 0) {
             throw "dotnet publish failed with exit code $LASTEXITCODE"
           }
