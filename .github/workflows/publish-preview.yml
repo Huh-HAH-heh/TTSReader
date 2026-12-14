@@ -1,0 +1,87 @@
+name: Publish Windows preview
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/publish-preview.yml"
+      - "BookReader.csproj"
+      - "**/*.cs"
+      - "**/*.xaml"
+      - "Resources/**"
+      - "README.md"
+      - "docs/RELEASE.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ttsreader-preview-release
+  cancel-in-progress: false
+
+jobs:
+  publish-windows:
+    name: Build and publish Windows x64
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install .NET 9 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Install .NET MAUI Windows workload
+        run: dotnet workload install maui-windows
+
+      - name: Publish unpackaged self-contained app
+        shell: pwsh
+        run: |
+          dotnet publish BookReader.csproj -f net9.0-windows10.0.19041.0 -c Release -p:RuntimeIdentifierOverride=win10-x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true -p:SelfContained=true -o artifacts/publish
+          if ($LASTEXITCODE -ne 0) {
+            throw "dotnet publish failed with exit code $LASTEXITCODE"
+          }
+          if (-not (Test-Path "artifacts/publish/BookReader.exe")) {
+            throw "BookReader.exe was not found in the publish directory."
+          }
+
+      - name: Add launch instructions and create ZIP
+        shell: pwsh
+        run: |
+          @'
+          TTSReader v0.1.0 Preview — Windows x64
+
+          1. Extract this entire archive to a folder.
+          2. Run BookReader.exe.
+          3. Select a folder containing FB2 books and import them.
+
+          This is a portable application folder, not an MSI/MSIX installer.
+          Do not run BookReader.exe from inside the ZIP archive.
+          '@ | Set-Content -Path "artifacts/publish/README-FIRST.txt" -Encoding utf8
+          New-Item -ItemType Directory -Force -Path artifacts | Out-Null
+          Compress-Archive -Path "artifacts/publish/*" -DestinationPath "artifacts/TTSReader-0.1.0-win-x64.zip" -Force
+
+      - name: Keep package as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TTSReader-0.1.0-win-x64
+          path: artifacts/TTSReader-0.1.0-win-x64.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create or update GitHub Preview release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0
+          target_commitish: ${{ github.sha }}
+          name: TTSReader v0.1.0 — Preview
+          body_path: docs/RELEASE.md
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: artifacts/TTSReader-0.1.0-win-x64.zip
