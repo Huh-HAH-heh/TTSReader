@@ -85,11 +85,37 @@ jobs:
           dotnet --version
       - name: Install .NET MAUI Android workload
         run: dotnet workload install maui-android --skip-manifest-update
-      - name: Build Android APK
+      - name: Create temporary APK signing key
         shell: bash
         run: |
           set -euo pipefail
-          dotnet publish BookReader.csproj -f net9.0-android -c Debug -p:TargetFrameworks=net9.0-android -p:AndroidPackageFormat=apk -p:CheckEolWorkloads=false -o artifacts/android
+          keytool -genkeypair -v \
+            -keystore "$RUNNER_TEMP/ttsreader-preview.keystore" \
+            -storepass "$ANDROID_SIGNING_PASSWORD" \
+            -keypass "$ANDROID_SIGNING_PASSWORD" \
+            -alias ttsreader-preview \
+            -dname "CN=TTSReader Preview, OU=Build, O=TTSReader, L=Local, S=Local, C=US" \
+            -keyalg RSA -keysize 2048 -validity 3650
+        env:
+          ANDROID_SIGNING_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build and sign Android APK
+        shell: bash
+        env:
+          ANDROID_SIGNING_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          dotnet publish BookReader.csproj \
+            -f net9.0-android \
+            -c Release \
+            -p:TargetFrameworks=net9.0-android \
+            -p:AndroidPackageFormat=apk \
+            -p:AndroidKeyStore=true \
+            -p:AndroidSigningKeyStore="$RUNNER_TEMP/ttsreader-preview.keystore" \
+            -p:AndroidSigningKeyAlias=ttsreader-preview \
+            -p:AndroidSigningKeyPass="$ANDROID_SIGNING_PASSWORD" \
+            -p:AndroidSigningStorePass="$ANDROID_SIGNING_PASSWORD" \
+            -p:CheckEolWorkloads=false \
+            -o artifacts/android
           apk="$(find artifacts/android -type f -name '*.apk' -print -quit)"
           if [ -z "$apk" ]; then
             echo "APK was not produced."
@@ -98,17 +124,25 @@ jobs:
           fi
           cp "$apk" artifacts/TTSReader-0.1.0-android-preview.apk
           test -s artifacts/TTSReader-0.1.0-android-preview.apk
+          apksigner_path="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -type f -name apksigner -print -quit)"
+          if [ -z "$apksigner_path" ]; then
+            echo "apksigner was not found in Android SDK build-tools."
+            exit 1
+          fi
+          "$apksigner_path" verify --verbose --print-certs artifacts/TTSReader-0.1.0-android-preview.apk
           cat > artifacts/README-INSTALL-ANDROID.txt <<'EOF'
           TTSReader Android Preview
 
-          1. Extract this ZIP archive.
-          2. Open TTSReader-0.1.0-android-preview.apk on your Android device.
+          1. Download the APK file directly (do not rename it).
+          2. Open it on your Android device.
           3. Allow installation from this source if Android asks.
           4. Finish installation and launch TTSReader.
 
-          This is a preview APK signed with a temporary GitHub Actions debug key.
+          The APK is signed for Android package verification.
           EOF
+          rm -f artifacts/TTSReader-0.1.0-android-preview.zip
           (cd artifacts && zip -j TTSReader-0.1.0-android-preview.zip TTSReader-0.1.0-android-preview.apk README-INSTALL-ANDROID.txt)
+          unzip -t artifacts/TTSReader-0.1.0-android-preview.zip
           test -s artifacts/TTSReader-0.1.0-android-preview.zip
       - name: Upload Android package
         uses: actions/upload-artifact@v4
