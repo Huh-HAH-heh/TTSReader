@@ -81,7 +81,7 @@ jobs:
       - name: Pin project SDK
         shell: bash
         run: |
-          printf '%s\\n' '{"sdk":{"version":"9.0.321","rollForward":"latestPatch"}}' > global.json
+          echo '{"sdk":{"version":"9.0.321","rollForward":"latestPatch"}}' > global.json
           dotnet --version
       - name: Install .NET MAUI Android workload
         run: dotnet workload install maui-android --skip-manifest-update
