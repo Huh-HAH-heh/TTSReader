@@ -121,11 +121,10 @@ jobs:
           retention-days: 7
 
   publish-release:
-    name: Publish GitHub Release assets
+    name: Publish Windows Preview release
     runs-on: ubuntu-latest
     needs:
       - publish-windows
-      - publish-android
     steps:
       - name: Checkout release notes
         uses: actions/checkout@v4
@@ -134,17 +133,12 @@ jobs:
         with:
           name: ttsreader-windows
           path: artifacts/windows
-      - name: Download Android package
-        uses: actions/download-artifact@v4
-        with:
-          name: ttsreader-android
-          path: artifacts/android
-      - name: Create or update GitHub Preview release
+      - name: Create or update Windows Preview release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.1.0
           target_commitish: ${{ github.sha }}
-          name: TTSReader v0.1.0 — Preview
+          name: TTSReader v0.1.0 — Windows Preview
           body_path: docs/RELEASE.md
           prerelease: true
           make_latest: false
@@ -152,5 +146,31 @@ jobs:
           fail_on_unmatched_files: true
           files: |
             artifacts/windows/TTSReader-0.1.0-win-x64.zip
+
+  publish-android-release:
+    name: Publish separate Android Preview release
+    runs-on: ubuntu-latest
+    needs:
+      - publish-android
+    steps:
+      - name: Checkout Android release notes
+        uses: actions/checkout@v4
+      - name: Download Android package
+        uses: actions/download-artifact@v4
+        with:
+          name: ttsreader-android
+          path: artifacts/android
+      - name: Create separate Android GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.0-android
+          target_commitish: ${{ github.sha }}
+          name: TTSReader v0.1.0 — Android Preview
+          body_path: docs/RELEASE-ANDROID.md
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: |
             artifacts/android/TTSReader-0.1.0-android-preview.apk
             artifacts/android/TTSReader-0.1.0-android-preview.zip
