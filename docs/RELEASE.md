@@ -7,7 +7,8 @@
 В разделе Assets доступны:
 
 - **TTSReader-0.1.0-win-x64.zip** — переносимая сборка для Windows x64.
-- **TTSReader-0.1.0-android-preview.apk** — устанавливаемая предварительная сборка для Android.
+- **TTSReader-0.1.0-android-preview.zip** — архив с APK и инструкцией установки Android.
+- **TTSReader-0.1.0-android-preview.apk** — APK отдельно, без архива.
 
 ### Android
 
