@@ -2,8 +2,7 @@ name: Publish TTSReader preview
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
       - ".github/workflows/publish-preview.yml"
       - "BookReader.csproj"
@@ -26,10 +25,8 @@ jobs:
     name: Build Windows x64
     runs-on: windows-latest
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-      - name: Install .NET 9 SDK
-        uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "9.0.321"
       - name: Pin project SDK
@@ -37,31 +34,25 @@ jobs:
         run: |
           '{"sdk":{"version":"9.0.321","rollForward":"latestPatch"}}' | Set-Content -Path global.json -Encoding utf8
           dotnet --version
-      - name: Install .NET MAUI Windows workload
-        run: dotnet workload install maui-windows --skip-manifest-update
+      - run: dotnet workload install maui-windows --skip-manifest-update
       - name: Publish unpackaged self-contained app
         shell: pwsh
         run: |
           dotnet publish BookReader.csproj -f net9.0-windows10.0.19041.0 -c Release -p:TargetFrameworks=net9.0-windows10.0.19041.0 -p:CheckEolWorkloads=false -p:RuntimeIdentifierOverride=win10-x64 -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true -p:SelfContained=true -o artifacts/publish
           if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed with exit code $LASTEXITCODE" }
           if (-not (Test-Path "artifacts/publish/BookReader.exe")) { throw "BookReader.exe was not found." }
-      - name: Add launch instructions and create ZIP
+      - name: Create ZIP
         shell: pwsh
         run: |
           @'
           TTSReader v0.1.0 Preview — Windows x64
-
-          1. Extract this entire archive to a folder.
+          1. Extract this archive to a folder.
           2. Run BookReader.exe.
           3. Select a folder containing FB2 books and import them.
-
-          This is a portable application folder, not an MSI/MSIX installer.
-          Do not run BookReader.exe from inside the ZIP archive.
           '@ | Set-Content -Path "artifacts/publish/README-FIRST.txt" -Encoding utf8
           New-Item -ItemType Directory -Force -Path artifacts | Out-Null
           Compress-Archive -Path "artifacts/publish/*" -DestinationPath "artifacts/TTSReader-0.1.0-win-x64.zip" -Force
-      - name: Upload Windows package
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: ttsreader-windows
           path: artifacts/TTSReader-0.1.0-win-x64.zip
@@ -72,10 +63,8 @@ jobs:
     name: Build installable Android APK
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-      - name: Install .NET 9 SDK
-        uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "9.0.321"
       - name: Pin project SDK
@@ -83,10 +72,11 @@ jobs:
         run: |
           echo '{"sdk":{"version":"9.0.321","rollForward":"latestPatch"}}' > global.json
           dotnet --version
-      - name: Install .NET MAUI Android workload
-        run: dotnet workload install maui-android --skip-manifest-update
+      - run: dotnet workload install maui-android --skip-manifest-update
       - name: Create temporary APK signing key
         shell: bash
+        env:
+          ANDROID_SIGNING_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           keytool -genkeypair -v \
@@ -96,9 +86,7 @@ jobs:
             -alias ttsreader-preview \
             -dname "CN=TTSReader Preview, OU=Build, O=TTSReader, L=Local, S=Local, C=US" \
             -keyalg RSA -keysize 2048 -validity 3650
-        env:
-          ANDROID_SIGNING_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and sign Android APK
+      - name: Build and explicitly sign Android APK
         shell: bash
         env:
           ANDROID_SIGNING_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
@@ -109,43 +97,35 @@ jobs:
             -c Release \
             -p:TargetFrameworks=net9.0-android \
             -p:AndroidPackageFormat=apk \
-            -p:AndroidKeyStore=true \
-            -p:AndroidSigningKeyStore="$RUNNER_TEMP/ttsreader-preview.keystore" \
-            -p:AndroidSigningKeyAlias=ttsreader-preview \
-            -p:AndroidSigningKeyPass="$ANDROID_SIGNING_PASSWORD" \
-            -p:AndroidSigningStorePass="$ANDROID_SIGNING_PASSWORD" \
             -p:CheckEolWorkloads=false \
             -o artifacts/android
           apk="$(find artifacts/android -type f -name '*.apk' -print -quit)"
-          if [ -z "$apk" ]; then
-            echo "APK was not produced."
-            find artifacts/android -maxdepth 3 -type f -print || true
-            exit 1
-          fi
-          cp "$apk" artifacts/TTSReader-0.1.0-android-preview.apk
-          test -s artifacts/TTSReader-0.1.0-android-preview.apk
-          apksigner_path="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -type f -name apksigner -print -quit)"
-          if [ -z "$apksigner_path" ]; then
-            echo "apksigner was not found in Android SDK build-tools."
-            exit 1
-          fi
-          "$apksigner_path" verify --verbose --print-certs artifacts/TTSReader-0.1.0-android-preview.apk
+          test -n "$apk" || { echo "APK was not produced"; find artifacts/android -type f; exit 1; }
+          sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          build_tools="$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -x "$build_tools/zipalign"
+          test -f "$build_tools/apksigner"
+          "$build_tools/zipalign" -f -v 4 "$apk" artifacts/TTSReader-aligned.apk
+          "$build_tools/apksigner" sign \
+            --ks "$RUNNER_TEMP/ttsreader-preview.keystore" \
+            --ks-key-alias ttsreader-preview \
+            --ks-pass env:ANDROID_SIGNING_PASSWORD \
+            --key-pass env:ANDROID_SIGNING_PASSWORD \
+            --out artifacts/TTSReader-0.1.0-android-preview.apk \
+            artifacts/TTSReader-aligned.apk
+          "$build_tools/apksigner" verify --verbose --print-certs artifacts/TTSReader-0.1.0-android-preview.apk
+          "$build_tools/zipalign" -c -v 4 artifacts/TTSReader-0.1.0-android-preview.apk
           cat > artifacts/README-INSTALL-ANDROID.txt <<'EOF'
           TTSReader Android Preview
-
-          1. Download the APK file directly (do not rename it).
+          1. Download the APK file directly.
           2. Open it on your Android device.
           3. Allow installation from this source if Android asks.
           4. Finish installation and launch TTSReader.
-
-          The APK is signed for Android package verification.
+          Note: this preview build uses a temporary signing key. Uninstall a previous TTSReader preview before installing this build.
           EOF
-          rm -f artifacts/TTSReader-0.1.0-android-preview.zip
           (cd artifacts && zip -j TTSReader-0.1.0-android-preview.zip TTSReader-0.1.0-android-preview.apk README-INSTALL-ANDROID.txt)
           unzip -t artifacts/TTSReader-0.1.0-android-preview.zip
-          test -s artifacts/TTSReader-0.1.0-android-preview.zip
-      - name: Upload Android package
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: ttsreader-android
           path: |
@@ -157,18 +137,14 @@ jobs:
   publish-release:
     name: Publish Windows Preview release
     runs-on: ubuntu-latest
-    needs:
-      - publish-windows
+    needs: [publish-windows]
     steps:
-      - name: Checkout release notes
-        uses: actions/checkout@v4
-      - name: Download Windows package
-        uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           name: ttsreader-windows
           path: artifacts/windows
-      - name: Create or update Windows Preview release
-        uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.1.0
           target_commitish: ${{ github.sha }}
@@ -178,24 +154,19 @@ jobs:
           make_latest: false
           overwrite_files: true
           fail_on_unmatched_files: true
-          files: |
-            artifacts/windows/TTSReader-0.1.0-win-x64.zip
+          files: artifacts/windows/TTSReader-0.1.0-win-x64.zip
 
   publish-android-release:
     name: Publish separate Android Preview release
     runs-on: ubuntu-latest
-    needs:
-      - publish-android
+    needs: [publish-android]
     steps:
-      - name: Checkout Android release notes
-        uses: actions/checkout@v4
-      - name: Download Android package
-        uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
           name: ttsreader-android
           path: artifacts/android
-      - name: Create separate Android GitHub Release
-        uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v2
         with:
           tag_name: v0.1.0-android
           target_commitish: ${{ github.sha }}
