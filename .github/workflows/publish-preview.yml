@@ -78,13 +78,18 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "9.0.321"
+      - name: Pin project SDK
+        shell: bash
+        run: |
+          printf '%s\\n' '{"sdk":{"version":"9.0.321","rollForward":"latestPatch"}}' > global.json
+          dotnet --version
       - name: Install .NET MAUI Android workload
         run: dotnet workload install maui-android --skip-manifest-update
       - name: Build Android APK
         shell: bash
         run: |
           set -euo pipefail
-          dotnet publish BookReader.csproj -f net9.0-android -c Debug -p:AndroidPackageFormat=apk -p:CheckEolWorkloads=false -o artifacts/android
+          dotnet publish BookReader.csproj -f net9.0-android -c Debug -p:TargetFrameworks=net9.0-android -p:AndroidPackageFormat=apk -p:CheckEolWorkloads=false -o artifacts/android
           apk="$(find artifacts/android -type f -name '*.apk' -print -quit)"
           if [ -z "$apk" ]; then
             echo "APK was not produced."
@@ -93,11 +98,25 @@ jobs:
           fi
           cp "$apk" artifacts/TTSReader-0.1.0-android-preview.apk
           test -s artifacts/TTSReader-0.1.0-android-preview.apk
+          cat > artifacts/README-INSTALL-ANDROID.txt <<'EOF'
+          TTSReader Android Preview
+
+          1. Extract this ZIP archive.
+          2. Open TTSReader-0.1.0-android-preview.apk on your Android device.
+          3. Allow installation from this source if Android asks.
+          4. Finish installation and launch TTSReader.
+
+          This is a preview APK signed with a temporary GitHub Actions debug key.
+          EOF
+          (cd artifacts && zip -j TTSReader-0.1.0-android-preview.zip TTSReader-0.1.0-android-preview.apk README-INSTALL-ANDROID.txt)
+          test -s artifacts/TTSReader-0.1.0-android-preview.zip
       - name: Upload Android package
         uses: actions/upload-artifact@v4
         with:
           name: ttsreader-android
-          path: artifacts/TTSReader-0.1.0-android-preview.apk
+          path: |
+            artifacts/TTSReader-0.1.0-android-preview.apk
+            artifacts/TTSReader-0.1.0-android-preview.zip
           if-no-files-found: error
           retention-days: 7
 
@@ -134,3 +153,4 @@ jobs:
           files: |
             artifacts/windows/TTSReader-0.1.0-win-x64.zip
             artifacts/android/TTSReader-0.1.0-android-preview.apk
+            artifacts/android/TTSReader-0.1.0-android-preview.zip
